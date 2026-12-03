@@ -1,3 +1,4 @@
+import asyncio
 import uuid
 from datetime import UTC, datetime, timedelta
 
@@ -21,7 +22,7 @@ class ScriptedProvider:
         self.steps = list(steps)
         self.requests: list[LLMRequest] = []
 
-    def answer(self, request: LLMRequest) -> LLMResult:
+    async def answer(self, request: LLMRequest) -> LLMResult:
         self.requests.append(request)
         step = self.steps.pop(0)
         if isinstance(step, Exception):
@@ -177,27 +178,34 @@ def test_in_flight_question_returns_409_then_stale_one_reruns(client):
     use_provider(client, provider)
     sid = new_session(client)
     qid = uuid.uuid4()
-    with SessionLocal() as s:  # simulate a request that stored the question then died
-        s.add(
-            ChatQuery(
-                session_id=uuid.UUID(sid),
-                member_id="MBR-004",
-                client_query_id=qid,
-                seq=1,
-                text="What was my HRV last night?",
-                as_of_date=get_settings().default_as_of,
+
+    async def store_question_without_reply():  # a request that stored the question then died
+        async with SessionLocal() as s:
+            s.add(
+                ChatQuery(
+                    session_id=uuid.UUID(sid),
+                    member_id="MBR-004",
+                    client_query_id=qid,
+                    seq=1,
+                    text="What was my HRV last night?",
+                    as_of_date=get_settings().default_as_of,
+                )
             )
-        )
-        s.commit()
+            await s.commit()
+
+    asyncio.run(store_question_without_reply())
     assert send(client, sid, "What was my HRV last night?", str(qid)).status_code == 409
 
-    with SessionLocal() as s:
-        s.execute(
-            update(ChatQuery)
-            .where(ChatQuery.client_query_id == qid)
-            .values(created_at=datetime.now(UTC) - timedelta(minutes=5))
-        )
-        s.commit()
+    async def age_question():
+        async with SessionLocal() as s:
+            await s.execute(
+                update(ChatQuery)
+                .where(ChatQuery.client_query_id == qid)
+                .values(created_at=datetime.now(UTC) - timedelta(minutes=5))
+            )
+            await s.commit()
+
+    asyncio.run(age_question())
     body = send(client, sid, "What was my HRV last night?", str(qid)).json()
     assert body["delivered"] is True
 

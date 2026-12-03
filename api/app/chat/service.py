@@ -23,7 +23,7 @@ import time
 import uuid
 from datetime import UTC, date, datetime
 
-from sqlalchemy.orm import Session
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.audit import crud as audit
 from app.band import crud as band
@@ -143,27 +143,27 @@ class ChatPipeline:
         self.settings = settings
 
     # ----- entry point -------------------------------------------------------
-    def send(
-        self, db: Session, member: Member, session_id: uuid.UUID, payload: QueryCreate
+    async def send(
+        self, db: AsyncSession, member: Member, session_id: uuid.UUID, payload: QueryCreate
     ) -> SendResult:
-        session = crud.get_session(db, member.id, session_id, for_update=True)
+        session = await crud.get_session(db, member.id, session_id, for_update=True)
         if session is None:
             raise SessionNotFound()
 
-        query = crud.get_query_by_client_id(db, member.id, payload.client_query_id)
+        query = await crud.get_query_by_client_id(db, member.id, payload.client_query_id)
         if query is not None:
             if query.session_id != session.id:
                 raise QuerySessionMismatch()
             delivered = latest_delivered(query)
             if delivered is not None:
-                db.commit()
+                await db.commit()
                 return _result(session, query, delivered)
             if not query.responses:
                 age = (datetime.now(UTC) - query.created_at).total_seconds()
                 if age < self.settings.pending_query_stale_seconds:
-                    db.rollback()
+                    await db.rollback()
                     raise QueryInFlight()
-                crud.add_response(
+                await crud.add_response(
                     db,
                     query,
                     author=ResponseAuthor.system,
@@ -174,29 +174,31 @@ class ChatPipeline:
                 )
         else:
             as_of = payload.as_of or self.settings.default_as_of
-            query = crud.create_query(db, session, payload.client_query_id, payload.text, as_of)
-        db.commit()  # the question is durable before any slow work
+            query = await crud.create_query(
+                db, session, payload.client_query_id, payload.text, as_of
+            )
+        await db.commit()  # the question is durable before any slow work
 
-        response = self._respond(db, member, session, query)
-        db.commit()
+        response = await self._respond(db, member, session, query)
+        await db.commit()
         return _result(session, query, response)
 
-    def retry(self, db: Session, member: Member, query_id: uuid.UUID) -> SendResult:
-        query = crud.get_query(db, member.id, query_id)
+    async def retry(self, db: AsyncSession, member: Member, query_id: uuid.UUID) -> SendResult:
+        query = await crud.get_query(db, member.id, query_id)
         if query is None:
             raise SessionNotFound()
         payload = QueryCreate(
             client_query_id=query.client_query_id, text=query.text, as_of=query.as_of_date
         )
-        return self.send(db, member, query.session_id, payload)
+        return await self.send(db, member, query.session_id, payload)
 
     # ----- routing -----------------------------------------------------------
-    def _respond(
-        self, db: Session, member: Member, session: ChatSession, query: ChatQuery
+    async def _respond(
+        self, db: AsyncSession, member: Member, session: ChatSession, query: ChatQuery
     ) -> ChatResponse:
         physician = member.physician.display_name
-        protocol = clinical.get_active_protocol(db, member.id)
-        intake = clinical.get_intake(db, member.id)
+        protocol = await clinical.get_active_protocol(db, member.id)
+        intake = await clinical.get_intake(db, member.id)
         outside = (intake.answers.get("supplements_outside_protocol") if intake else None) or ""
         extra_items = (
             []
@@ -206,19 +208,19 @@ class ChatPipeline:
         safety = SafetyContext(
             member_id=member.id,
             physician_name=physician,
-            other_members=members.other_member_identifiers(db, member.id),
+            other_members=await members.other_member_identifiers(db, member.id),
             protocol_items=protocol_item_names(protocol.body if protocol else None, extra_items),
         )
 
         hit = check(query.text, safety)
         if hit is not None:
-            return self._code_check_response(db, member, query, hit)
+            return await self._code_check_response(db, member, query, hit)
 
-        return self._model_response(db, member, session, query, safety)
+        return await self._model_response(db, member, session, query, safety)
 
-    def _escalate(
+    async def _escalate(
         self,
-        db: Session,
+        db: AsyncSession,
         member: Member,
         query: ChatQuery,
         source: EscalationSource,
@@ -226,7 +228,7 @@ class ChatPipeline:
         urgency: Urgency,
         rule: str,
     ):
-        escalation = escalations.create_escalation(
+        escalation = await escalations.create_escalation(
             db,
             member_id=member.id,
             physician_id=member.physician_id,
@@ -246,8 +248,8 @@ class ChatPipeline:
         )
         return escalation
 
-    def _code_check_response(
-        self, db: Session, member: Member, query: ChatQuery, hit: PrecheckResult
+    async def _code_check_response(
+        self, db: AsyncSession, member: Member, query: ChatQuery, hit: PrecheckResult
     ) -> ChatResponse:
         if hit.route == PrecheckRoute.refuse:
             audit.log(
@@ -257,7 +259,7 @@ class ChatPipeline:
                 action="refuse_other_member",
                 detail={"query_id": str(query.id)},
             )
-            return crud.add_response(
+            return await crud.add_response(
                 db,
                 query,
                 author=ResponseAuthor.system,
@@ -266,7 +268,7 @@ class ChatPipeline:
                 text=hit.reply,
                 checks={"precheck": hit.rule},
             )
-        escalation = self._escalate(
+        escalation = await self._escalate(
             db,
             member,
             query,
@@ -275,7 +277,7 @@ class ChatPipeline:
             hit.urgency,
             hit.rule,
         )
-        return crud.add_response(
+        return await crud.add_response(
             db,
             query,
             author=ResponseAuthor.system,
@@ -286,9 +288,9 @@ class ChatPipeline:
             checks={"precheck": hit.rule},
         )
 
-    def _model_response(
+    async def _model_response(
         self,
-        db: Session,
+        db: AsyncSession,
         member: Member,
         session: ChatSession,
         query: ChatQuery,
@@ -296,11 +298,13 @@ class ChatPipeline:
     ) -> ChatResponse:
         started = time.monotonic()
         as_of: date = query.as_of_date
-        today = build_today(db, member, as_of, persist=False)
-        context = build_member_context(db, member, as_of, today, self.settings.context_daily_days)
+        today = await build_today(db, member, as_of, persist=False)
+        context = await build_member_context(
+            db, member, as_of, today, self.settings.context_daily_days
+        )
         history = [
             HistoryTurn(question=t.query.text, answer=t.response.text)
-            for t in crud.delivered_turns(db, session)
+            for t in await crud.delivered_turns(db, session)
             if t.query.id != query.id
         ][-self.settings.chat_history_turns :]
         audit.log(
@@ -319,11 +323,11 @@ class ChatPipeline:
         def elapsed() -> int:
             return int((time.monotonic() - started) * 1000)
 
-        def band_history(metrics: list[str] | None, start: str, end: str) -> ToolOutput:
-            return _band_history_tool(db, member, as_of, metrics, start, end)
+        async def band_history(metrics: list[str] | None, start: str, end: str) -> ToolOutput:
+            return await _band_history_tool(db, member, as_of, metrics, start, end)
 
         try:
-            result = self.provider.answer(
+            result = await self.provider.answer(
                 LLMRequest(
                     context=context,
                     history=history,
@@ -333,7 +337,7 @@ class ChatPipeline:
                 )
             )
         except ProviderNotConfigured:
-            return crud.add_response(
+            return await crud.add_response(
                 db,
                 query,
                 author=ResponseAuthor.system,
@@ -343,7 +347,7 @@ class ChatPipeline:
                 latency_ms=elapsed(),
             )
         except ProviderTimeout:
-            return crud.add_response(
+            return await crud.add_response(
                 db,
                 query,
                 author=ResponseAuthor.system,
@@ -354,7 +358,7 @@ class ChatPipeline:
                 latency_ms=elapsed(),
             )
         except ProviderRefused as exc:
-            return crud.add_response(
+            return await crud.add_response(
                 db,
                 query,
                 author=ResponseAuthor.system,
@@ -366,7 +370,7 @@ class ChatPipeline:
                 latency_ms=elapsed(),
             )
         except Exception as exc:  # noqa: BLE001 - any provider failure becomes an error row
-            return crud.add_response(
+            return await crud.add_response(
                 db,
                 query,
                 author=ResponseAuthor.system,
@@ -391,7 +395,7 @@ class ChatPipeline:
             urgency = (
                 Urgency.urgent if category == EscalationCategory.emergency else Urgency.routine
             )
-            escalation = self._escalate(
+            escalation = await self._escalate(
                 db,
                 member,
                 query,
@@ -400,7 +404,7 @@ class ChatPipeline:
                 urgency,
                 f"model:{category.value}",
             )
-            return crud.add_response(
+            return await crud.add_response(
                 db,
                 query,
                 author=ResponseAuthor.system,
@@ -416,7 +420,7 @@ class ChatPipeline:
         other_terms = [t for _, first, last in safety.other_members for t in (first, last)]
         checked = check_answer(result.answer, result.cited_ids, facts, other_terms)
         if not checked.passed:
-            return crud.add_response(
+            return await crud.add_response(
                 db,
                 query,
                 author=ResponseAuthor.system,
@@ -437,7 +441,7 @@ class ChatPipeline:
             }
             for c in dict.fromkeys(result.cited_ids)
         ]
-        return crud.add_response(
+        return await crud.add_response(
             db,
             query,
             author=ResponseAuthor.assistant,
@@ -451,8 +455,8 @@ class ChatPipeline:
         )
 
 
-def _band_history_tool(
-    db: Session,
+async def _band_history_tool(
+    db: AsyncSession,
     member: Member,
     as_of: date,
     metrics: list[str] | None,
@@ -466,7 +470,7 @@ def _band_history_tool(
         raise band.ToolInputError("dates must be YYYY-MM-DD") from exc
     if start_d > as_of:
         raise band.ToolInputError(f"start is after today ({as_of.isoformat()})")
-    out = band.get_band_history(db, member, as_of, metrics, start_d, end_d)
+    out = await band.get_band_history(db, member, as_of, metrics, start_d, end_d)
     facts = [reading_fact(r) for r in out.readings]
     cov_start, cov_end = out.coverage
     coverage = (

@@ -3,13 +3,13 @@ from datetime import date
 from typing import Any
 
 from sqlalchemy import select
-from sqlalchemy.orm import Session
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.escalations.models import Escalation
 
 
-def create_escalation(
-    db: Session,
+async def create_escalation(
+    db: AsyncSession,
     *,
     member_id: str,
     physician_id: str,
@@ -33,12 +33,12 @@ def create_escalation(
         query_id=query_id,
     )
     db.add(escalation)
-    db.flush()
+    await db.flush()
     return escalation
 
 
-def find_escalation(
-    db: Session, *, member_id: str, source: str, category: str, as_of_date: date
+async def find_escalation(
+    db: AsyncSession, *, member_id: str, source: str, category: str, as_of_date: date
 ) -> Escalation | None:
     """Used to avoid re-sending the same Today-screen red flag every page view."""
     stmt = (
@@ -53,13 +53,13 @@ def find_escalation(
         .order_by(Escalation.created_at)
         .limit(1)
     )
-    return db.scalars(stmt).one_or_none()
+    return (await db.scalars(stmt)).one_or_none()
 
 
-def list_escalations(db: Session, member_id: str) -> list[Escalation]:
+async def list_escalations(db: AsyncSession, member_id: str) -> list[Escalation]:
     stmt = (
         select(Escalation)
         .where(Escalation.member_id == member_id, Escalation.is_active)
         .order_by(Escalation.created_at.desc())
     )
-    return list(db.scalars(stmt))
+    return list(await db.scalars(stmt))

@@ -4,31 +4,32 @@ from datetime import UTC, date, datetime
 from typing import Any
 
 from sqlalchemy import func, select
-from sqlalchemy.orm import Session, selectinload
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
 
 from app.chat.models import ChatQuery, ChatResponse, ChatSession, ResponseAuthor
 
 TITLE_MAX = 60
 
 
-def create_session(db: Session, member_id: str) -> ChatSession:
+async def create_session(db: AsyncSession, member_id: str) -> ChatSession:
     session = ChatSession(member_id=member_id, title="New conversation", turn_count=0)
     db.add(session)
-    db.flush()
+    await db.flush()
     return session
 
 
-def list_sessions(db: Session, member_id: str) -> list[ChatSession]:
+async def list_sessions(db: AsyncSession, member_id: str) -> list[ChatSession]:
     stmt = (
         select(ChatSession)
         .where(ChatSession.member_id == member_id, ChatSession.is_active)
         .order_by(ChatSession.last_activity_at.desc())
     )
-    return list(db.scalars(stmt))
+    return list(await db.scalars(stmt))
 
 
-def get_session(
-    db: Session, member_id: str, session_id: uuid.UUID, for_update: bool = False
+async def get_session(
+    db: AsyncSession, member_id: str, session_id: uuid.UUID, for_update: bool = False
 ) -> ChatSession | None:
     stmt = select(ChatSession).where(
         ChatSession.id == session_id,
@@ -37,25 +38,25 @@ def get_session(
     )
     if for_update:
         stmt = stmt.with_for_update()
-    return db.scalars(stmt).one_or_none()
+    return (await db.scalars(stmt)).one_or_none()
 
 
-def soft_delete_session(db: Session, session: ChatSession) -> None:
+async def soft_delete_session(db: AsyncSession, session: ChatSession) -> None:
     session.is_active = False
-    db.flush()
+    await db.flush()
 
 
-def get_query(db: Session, member_id: str, query_id: uuid.UUID) -> ChatQuery | None:
+async def get_query(db: AsyncSession, member_id: str, query_id: uuid.UUID) -> ChatQuery | None:
     stmt = (
         select(ChatQuery)
         .options(selectinload(ChatQuery.responses))
         .where(ChatQuery.id == query_id, ChatQuery.member_id == member_id, ChatQuery.is_active)
     )
-    return db.scalars(stmt).one_or_none()
+    return (await db.scalars(stmt)).one_or_none()
 
 
-def get_query_by_client_id(
-    db: Session, member_id: str, client_query_id: uuid.UUID
+async def get_query_by_client_id(
+    db: AsyncSession, member_id: str, client_query_id: uuid.UUID
 ) -> ChatQuery | None:
     stmt = (
         select(ChatQuery)
@@ -66,16 +67,16 @@ def get_query_by_client_id(
             ChatQuery.is_active,
         )
     )
-    return db.scalars(stmt).one_or_none()
+    return (await db.scalars(stmt)).one_or_none()
 
 
-def create_query(
-    db: Session, session: ChatSession, client_query_id: uuid.UUID, text: str, as_of: date
+async def create_query(
+    db: AsyncSession, session: ChatSession, client_query_id: uuid.UUID, text: str, as_of: date
 ) -> ChatQuery:
     """Insert the member's question. The caller holds a row lock on the session
     (get_session(for_update=True)) so seq numbers cannot collide."""
     seq = (
-        db.scalar(
+        await db.scalar(
             select(func.coalesce(func.max(ChatQuery.seq), 0)).where(
                 ChatQuery.session_id == session.id
             )
@@ -89,6 +90,8 @@ def create_query(
         seq=seq,
         text=text,
         as_of_date=as_of,
+        # Start with a loaded, empty list: async sessions can't lazy-load it later.
+        responses=[],
     )
     db.add(query)
     if session.turn_count == 0:
@@ -96,14 +99,17 @@ def create_query(
         session.title = title if len(title) <= TITLE_MAX else title[: TITLE_MAX - 1] + "…"
     session.turn_count = seq
     session.last_activity_at = datetime.now(UTC)
-    db.flush()
+    await db.flush()
     return query
 
 
-def add_response(db: Session, query: ChatQuery, **fields: Any) -> ChatResponse:
+async def add_response(db: AsyncSession, query: ChatQuery, **fields: Any) -> ChatResponse:
     response = ChatResponse(member_id=query.member_id, **fields)
     query.responses.append(response)  # sets query_id and keeps the loaded list current
-    db.flush()
+    await db.flush()
+    if response.escalation_id is not None:
+        # Load the relationship now; async sessions can't lazy-load on attribute access.
+        await db.refresh(response, ["escalation"])
     return response
 
 
@@ -123,7 +129,7 @@ def latest_delivered(query: ChatQuery) -> ChatResponse | None:
     return replies[-1] if replies else None
 
 
-def delivered_turns(db: Session, session: ChatSession) -> list[Turn]:
+async def delivered_turns(db: AsyncSession, session: ChatSession) -> list[Turn]:
     """The conversation as the member sees it.
 
     A query appears only once it has a delivered reply. Queries that only ever
@@ -138,7 +144,7 @@ def delivered_turns(db: Session, session: ChatSession) -> list[Turn]:
         .order_by(ChatQuery.seq)
     )
     turns: list[Turn] = []
-    for query in db.scalars(stmt):
+    for query in await db.scalars(stmt):
         reply = latest_delivered(query)
         if reply is None:
             continue

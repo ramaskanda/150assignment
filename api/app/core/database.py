@@ -1,4 +1,4 @@
-"""Engine, session factory and member scoping for row-level security.
+"""Async engine, session factory and member scoping for row-level security.
 
 A request that acts for a member stores the member id in ``session.info``.
 At the start of every transaction (including the new one that begins after
@@ -8,14 +8,16 @@ query that forgets its ``WHERE member_id = ...`` returns nothing rather
 than another member's rows.
 """
 
-from collections.abc import Iterator
+from collections.abc import AsyncIterator
 from datetime import datetime
 from enum import StrEnum
 from typing import Any
 
-from sqlalchemy import Boolean, DateTime, MetaData, create_engine, event, func, text, true
+from sqlalchemy import Boolean, DateTime, MetaData, event, func, text, true
 from sqlalchemy.dialects.postgresql import JSONB
-from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, sessionmaker
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
+from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column
+from sqlalchemy.pool import NullPool
 
 from app.core.config import get_settings
 
@@ -63,13 +65,20 @@ def check_in(column: str, enum: type[StrEnum]) -> str:
 
 settings = get_settings()
 
-engine = create_engine(settings.database_url, pool_pre_ping=True, future=True)
+# psycopg 3 serves both sync (Alembic) and async (the app) from the same URL.
+engine = create_async_engine(
+    settings.database_url,
+    pool_pre_ping=True,
+    **({"poolclass": NullPool} if settings.db_null_pool else {}),
+)
 
-SessionLocal = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
+SessionLocal = async_sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
 
 MEMBER_SCOPE_KEY = "member_id"
 
 
+# AsyncSession wraps a sync Session, so this sync event still fires at the start
+# of every transaction (SQLAlchemy runs it inside the async connection).
 @event.listens_for(Session, "after_begin")
 def _apply_member_scope(session: Session, transaction, connection) -> None:
     member_id = session.info.get(MEMBER_SCOPE_KEY)
@@ -82,16 +91,13 @@ def _apply_member_scope(session: Session, transaction, connection) -> None:
     )
 
 
-def scope_to_member(session: Session, member_id: str) -> None:
+def scope_to_member(session: AsyncSession, member_id: str) -> None:
     """Scope a session to one member. Must be called before the first query."""
     if session.in_transaction():
         raise RuntimeError("scope_to_member must be called before the session begins")
     session.info[MEMBER_SCOPE_KEY] = member_id
 
 
-def get_session() -> Iterator[Session]:
-    session = SessionLocal()
-    try:
+async def get_session() -> AsyncIterator[AsyncSession]:
+    async with SessionLocal() as session:
         yield session
-    finally:
-        session.close()

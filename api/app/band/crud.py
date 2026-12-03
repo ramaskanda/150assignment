@@ -10,7 +10,7 @@ from datetime import date, datetime, time, timedelta
 from zoneinfo import ZoneInfo
 
 from sqlalchemy import and_, func, select
-from sqlalchemy.orm import Session
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.audit import crud as audit
 from app.band.models import BandMetricRaw
@@ -40,8 +40,8 @@ def band_source_id(metric_code: str, metric_date: date) -> str:
     return f"band:{metric_code}:{metric_date.isoformat()}"
 
 
-def latest_readings(
-    db: Session,
+async def latest_readings(
+    db: AsyncSession,
     member_id: str,
     start: date,
     end: date,
@@ -86,11 +86,13 @@ def latest_readings(
             ingested_at=r.ingested_at,
             versions=r.versions,
         )
-        for r in db.execute(stmt)
+        for r in (await db.execute(stmt))
     ]
 
 
-def count_late_rows(db: Session, member_id: str, start: date, end: date, cutoff: datetime) -> int:
+async def count_late_rows(
+    db: AsyncSession, member_id: str, start: date, end: date, cutoff: datetime
+) -> int:
     """Rows for dates in range that arrived after the cutoff (ignored for this as-of)."""
     stmt = select(func.count()).where(
         BandMetricRaw.member_id == member_id,
@@ -99,16 +101,18 @@ def count_late_rows(db: Session, member_id: str, start: date, end: date, cutoff:
         BandMetricRaw.metric_date <= end,
         BandMetricRaw.ingested_at >= cutoff,
     )
-    return db.scalar(stmt) or 0
+    return await db.scalar(stmt) or 0
 
 
-def coverage(db: Session, member_id: str, cutoff: datetime) -> tuple[date | None, date | None]:
+async def coverage(
+    db: AsyncSession, member_id: str, cutoff: datetime
+) -> tuple[date | None, date | None]:
     stmt = select(func.min(BandMetricRaw.metric_date), func.max(BandMetricRaw.metric_date)).where(
         BandMetricRaw.member_id == member_id,
         BandMetricRaw.is_active,
         BandMetricRaw.ingested_at < cutoff,
     )
-    first, last = db.execute(stmt).one()
+    first, last = (await db.execute(stmt)).one()
     return first, last
 
 
@@ -127,8 +131,8 @@ class BandHistoryResult:
     readings: list[Reading]
 
 
-def get_band_history(
-    db: Session,
+async def get_band_history(
+    db: AsyncSession,
     member: Member,
     as_of: date,
     metrics: list[str] | None,
@@ -142,7 +146,7 @@ def get_band_history(
         raise ToolInputError(f"range is limited to {MAX_RANGE_DAYS} days")
     end = min(end, as_of)
     cutoff = as_of_cutoff(as_of, member.timezone)
-    readings = latest_readings(db, member.id, start, end, cutoff, metrics or None)
+    readings = await latest_readings(db, member.id, start, end, cutoff, metrics or None)
     audit.log(
         db,
         actor=actor,
@@ -154,4 +158,4 @@ def get_band_history(
             "rows": len(readings),
         },
     )
-    return BandHistoryResult(start, end, coverage(db, member.id, cutoff), readings)
+    return BandHistoryResult(start, end, await coverage(db, member.id, cutoff), readings)

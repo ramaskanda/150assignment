@@ -16,6 +16,9 @@ class Settings(BaseSettings):
     # Non-login Postgres role the API switches to for member-scoped requests.
     # Row-level security policies apply to this role (superusers bypass RLS).
     app_db_role: str = "concierge_app"
+    # Tests run each client on its own event loop; pooled async connections
+    # can't cross loops, so they use NullPool.
+    db_null_pool: bool = False
 
     cors_origins: list[str] = ["http://localhost:3000"]
 

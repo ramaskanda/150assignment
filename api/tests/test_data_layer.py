@@ -22,24 +22,26 @@ def test_loader_drops_exact_duplicates_and_cleans_units(load_report):
     assert load_report.biomarker_units_cleaned == 16
 
 
-def test_loader_is_idempotent():
-    with SessionLocal() as s:
-        report = load(SEED_DIR, s)
+async def test_loader_is_idempotent():
+    async with SessionLocal() as s:
+        report = await load(SEED_DIR, s)
     assert report.band_rows_inserted == 0
     assert all(v == 0 for v in report.counts.values())
 
 
-def test_biomarker_unit_cleaned_but_raw_kept():
-    with SessionLocal() as s:
-        row = s.scalars(select(BiomarkerResult).where(BiomarkerResult.unit_raw == "'%")).first()
+async def test_biomarker_unit_cleaned_but_raw_kept():
+    async with SessionLocal() as s:
+        row = (
+            await s.scalars(select(BiomarkerResult).where(BiomarkerResult.unit_raw == "'%"))
+        ).first()
     assert row.unit == "%"
 
 
-def test_latest_version_wins_and_late_rows_are_ignored():
+async def test_latest_version_wins_and_late_rows_are_ignored():
     # MBR-002 steps on 25 Nov: 6336 (sent twice at 03:18Z), then 6437 at 09:18Z.
-    with SessionLocal() as s:
+    async with SessionLocal() as s:
         cutoff = band.as_of_cutoff(date(2026, 11, 27), "Asia/Kolkata")
-        rows = band.latest_readings(
+        rows = await band.latest_readings(
             s, "MBR-002", date(2026, 11, 25), date(2026, 11, 25), cutoff, ["steps"]
         )
     assert len(rows) == 1
@@ -47,34 +49,40 @@ def test_latest_version_wins_and_late_rows_are_ignored():
     assert rows[0].versions == 2  # the exact duplicate never reached the table
 
 
-def test_as_of_cutoff_uses_member_timezone():
+async def test_as_of_cutoff_uses_member_timezone():
     # MBR-001 HRV for 27 Nov was re-sent at 2026-11-28T00:17Z (05:47 IST on 28 Nov).
-    with SessionLocal() as s:
-        cutoff = band.as_of_cutoff(date(2026, 11, 27), "Asia/Kolkata")
-        rows = band.latest_readings(
-            s,
-            "MBR-001",
-            date(2026, 11, 27),
-            date(2026, 11, 27),
-            cutoff,
-            ["heart_rate_variability"],
+    day = date(2026, 11, 27)
+    async with SessionLocal() as s:
+        cutoff = band.as_of_cutoff(day, "Asia/Kolkata")
+        rows = await band.latest_readings(
+            s, "MBR-001", day, day, cutoff, ["heart_rate_variability"]
         )
-        late = band.count_late_rows(s, "MBR-001", date(2026, 11, 27), date(2026, 11, 27), cutoff)
+        late = await band.count_late_rows(s, "MBR-001", day, day, cutoff)
     assert rows[0].versions == 1
     assert late == 1
 
 
-def test_rls_hides_other_members_rows_even_without_a_filter():
-    with SessionLocal() as s:
+async def test_rls_hides_other_members_rows_even_without_a_filter():
+    async with SessionLocal() as s:
         scope_to_member(s, "MBR-001")
-        members = set(s.scalars(select(BandMetricRaw.member_id).distinct()))
-        role = s.execute(text("SELECT current_user")).scalar()
+        members = set(await s.scalars(select(BandMetricRaw.member_id).distinct()))
+        role = await s.scalar(text("SELECT current_user"))
     assert members == {"MBR-001"}
     assert role == "concierge_app"
 
 
-def test_rls_blocks_writing_rows_for_another_member():
-    with SessionLocal() as s:
+async def test_rls_scope_survives_commit():
+    # The scope is re-applied at the start of every transaction, not just the first.
+    async with SessionLocal() as s:
+        scope_to_member(s, "MBR-002")
+        await s.scalar(text("SELECT 1"))
+        await s.commit()
+        members = set(await s.scalars(select(BandMetricRaw.member_id).distinct()))
+    assert members == {"MBR-002"}
+
+
+async def test_rls_blocks_writing_rows_for_another_member():
+    async with SessionLocal() as s:
         scope_to_member(s, "MBR-001")
         s.add(
             Escalation(
@@ -88,11 +96,11 @@ def test_rls_blocks_writing_rows_for_another_member():
             )
         )
         with pytest.raises(ProgrammingError):
-            s.flush()
+            await s.flush()
 
 
-def test_app_role_cannot_modify_source_data():
-    with SessionLocal() as s:
+async def test_app_role_cannot_modify_source_data():
+    async with SessionLocal() as s:
         scope_to_member(s, "MBR-001")
         with pytest.raises(ProgrammingError):
-            s.execute(text("UPDATE band_metric_raw SET value = 0"))
+            await s.execute(text("UPDATE band_metric_raw SET value = 0"))

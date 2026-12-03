@@ -32,7 +32,7 @@ tool call.
 import json
 import re
 import time
-from collections.abc import Callable
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
 from enum import StrEnum
 from typing import Any, Protocol
@@ -73,9 +73,9 @@ class ToolOutput:
     facts: list[Fact]
 
 
-# (metrics or None for all, start ISO date, end ISO date) -> ToolOutput.
-# Raises tools.ToolInputError for bad input; the provider reports it to the model.
-BandHistoryFn = Callable[[list[str] | None, str, str], ToolOutput]
+# async (metrics or None for all, start ISO date, end ISO date) -> ToolOutput.
+# Raises band.crud.ToolInputError for bad input; the provider reports it to the model.
+BandHistoryFn = Callable[[list[str] | None, str, str], Awaitable[ToolOutput]]
 
 
 @dataclass
@@ -116,13 +116,13 @@ class ProviderRefused(RuntimeError):
 class LLMProvider(Protocol):
     name: str
 
-    def answer(self, request: LLMRequest) -> LLMResult: ...
+    async def answer(self, request: LLMRequest) -> LLMResult: ...
 
 
 class NotConfiguredProvider:
     name = "none"
 
-    def answer(self, request: LLMRequest) -> LLMResult:
+    async def answer(self, request: LLMRequest) -> LLMResult:
         raise ProviderNotConfigured("No model provider configured")
 
 
@@ -271,7 +271,8 @@ class LiteLLMProvider:
         self.structured_output = structured_output
         self.prompt_cache = prompt_cache
         self.extra_params = extra_params or {}
-        self._completion = completion or litellm.completion
+        # Async: the event loop serves other requests while the model thinks.
+        self._acompletion = completion or litellm.acompletion
 
     @classmethod
     def from_settings(cls, settings: Settings) -> "LiteLLMProvider":
@@ -286,7 +287,7 @@ class LiteLLMProvider:
         )
 
     # ------------------------------------------------------------------ answer
-    def answer(self, request: LLMRequest) -> LLMResult:
+    async def answer(self, request: LLMRequest) -> LLMResult:
         deadline = time.monotonic() + request.timeout_seconds
         messages = self._initial_messages(request)
         tools = [BAND_HISTORY_TOOL] if request.band_history else []
@@ -304,7 +305,7 @@ class LiteLLMProvider:
                 raise ProviderTimeout("answer deadline passed between rounds")
 
             force_answer = calls_used >= MAX_CALLS_PER_MESSAGE
-            response = self._complete(messages, tools, remaining, force_answer)
+            response = await self._complete(messages, tools, remaining, force_answer)
             served_by = getattr(response, "model", None) or served_by
             _add_usage(usage, getattr(response, "usage", None))
 
@@ -317,7 +318,7 @@ class LiteLLMProvider:
 
             tool_calls = getattr(message, "tool_calls", None) or []
             if tool_calls:
-                results, calls_used = self._run_tools(
+                results, calls_used = await self._run_tools(
                     request, tool_calls, calls_used, tool_log, extra_facts
                 )
                 # The provider's own message object goes back unchanged, so
@@ -363,7 +364,9 @@ class LiteLLMProvider:
         messages.append({"role": "user", "content": request.question})
         return messages
 
-    def _complete(self, messages: list[Any], tools: list[dict], timeout: float, force_answer: bool):
+    async def _complete(
+        self, messages: list[Any], tools: list[dict], timeout: float, force_answer: bool
+    ):
         params: dict[str, Any] = {
             **self.extra_params,
             "model": self.model,
@@ -384,13 +387,13 @@ class LiteLLMProvider:
         if self.structured_output:
             params["response_format"] = RESPONSE_FORMAT
         try:
-            return self._completion(**params)
+            return await self._acompletion(**params)
         except litellm.exceptions.Timeout as exc:
             raise ProviderTimeout(str(exc)) from exc
         except litellm.exceptions.ContentPolicyViolationError as exc:
             raise ProviderRefused("content_policy") from exc
 
-    def _run_tools(
+    async def _run_tools(
         self,
         request: LLMRequest,
         tool_calls: list[Any],
@@ -408,7 +411,9 @@ class LiteLLMProvider:
                 text, ok = TOOL_LIMIT_MESSAGE, False
             else:
                 calls_used += 1
-                text, ok = self._band_history(request, call.function.arguments, entry, extra_facts)
+                text, ok = await self._band_history(
+                    request, call.function.arguments, entry, extra_facts
+                )
             if not ok:
                 entry["error"] = text
                 text = f"Error: {text}"
@@ -417,7 +422,7 @@ class LiteLLMProvider:
         return results, calls_used
 
     @staticmethod
-    def _band_history(
+    async def _band_history(
         request: LLMRequest, raw_args: Any, entry: dict, extra_facts: dict[str, Fact]
     ) -> tuple[str, bool]:
         try:
@@ -425,7 +430,7 @@ class LiteLLMProvider:
         except (json.JSONDecodeError, TypeError, ValueError):
             return "Arguments were not valid JSON.", False
         try:
-            out = request.band_history(
+            out = await request.band_history(
                 args.get("metrics") or None, str(args.get("start")), str(args.get("end"))
             )
         except ToolInputError as exc:

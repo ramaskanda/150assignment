@@ -8,16 +8,16 @@ router = APIRouter(tags=["members"])
 
 
 @router.get("/members", response_model=list[MemberSummary])
-def list_members(db: DbSession) -> list[MemberSummary]:
+async def list_members(db: DbSession) -> list[MemberSummary]:
     """Member switcher (demo only; replaced by login in production)."""
     return [
         MemberSummary(id=m.id, first_name=m.identity.first_name, last_name=m.identity.last_name)
-        for m in crud.list_members(db)
+        for m in await crud.list_members(db)
     ]
 
 
 @router.get("/me", response_model=MemberProfile)
-def me(scope: CurrentMember) -> MemberProfile:
+async def me(scope: CurrentMember) -> MemberProfile:
     m = scope.member
     return MemberProfile(
         id=m.id,

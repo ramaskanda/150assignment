@@ -14,6 +14,7 @@ Cleaning applied here, all reported in the summary:
 Usage:  python -m app.seed [path-to-json-folder]
 """
 
+import asyncio
 import json
 import sys
 from dataclasses import dataclass, field
@@ -23,7 +24,7 @@ from typing import Any
 
 from sqlalchemy import func, select
 from sqlalchemy.dialects.postgresql import insert
-from sqlalchemy.orm import Session
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.band.models import BandMetricRaw, MetricDefinition
 from app.clinical.models import BiomarkerResult, IntakeAnswers, LabDocument, Protocol, YouAgeScore
@@ -58,12 +59,13 @@ def _read(folder: Path, name: str) -> Any:
     return json.loads((folder / name).read_text(encoding="utf-8"))
 
 
-def _upsert(session: Session, model, rows: list[dict], report: LoadReport) -> None:
+async def _upsert(session: AsyncSession, model, rows: list[dict], report: LoadReport) -> None:
     if not rows:
         return
-    before = session.scalar(select(func.count()).select_from(model)) or 0
-    session.execute(insert(model).values(rows).on_conflict_do_nothing())
-    after = session.scalar(select(func.count()).select_from(model)) or 0
+    before = await session.scalar(select(func.count()).select_from(model)) or 0
+    # One compiled statement + a list of rows: SQLAlchemy batches it (insertmanyvalues).
+    await session.execute(insert(model.__table__).on_conflict_do_nothing(), rows)
+    after = await session.scalar(select(func.count()).select_from(model)) or 0
     report.counts[model.__tablename__] = report.counts.get(model.__tablename__, 0) + after - before
 
 
@@ -71,11 +73,11 @@ def clean_unit(unit: str) -> str:
     return unit.strip().strip("'\"`").strip()
 
 
-def load(folder: Path, session: Session) -> LoadReport:
+async def load(folder: Path, session: AsyncSession) -> LoadReport:
     report = LoadReport()
 
     people = _read(folder, "members.json")
-    _upsert(
+    await _upsert(
         session,
         Physician,
         [
@@ -84,7 +86,7 @@ def load(folder: Path, session: Session) -> LoadReport:
         ],
         report,
     )
-    _upsert(
+    await _upsert(
         session,
         Member,
         [
@@ -101,7 +103,7 @@ def load(folder: Path, session: Session) -> LoadReport:
         ],
         report,
     )
-    _upsert(
+    await _upsert(
         session,
         MemberIdentity,
         [
@@ -118,7 +120,7 @@ def load(folder: Path, session: Session) -> LoadReport:
 
     # Band metrics
     expected_unit = dict(
-        session.execute(select(MetricDefinition.code, MetricDefinition.unit)).all()
+        (await session.execute(select(MetricDefinition.code, MetricDefinition.unit))).all()
     )
     band_rows: list[dict] = []
     for fname in ("band_daily_metrics.json", "band_sleep_metrics.json"):
@@ -141,17 +143,14 @@ def load(folder: Path, session: Session) -> LoadReport:
                     ingested_at=r["ingested_at"],
                 )
             )
-    before = session.scalar(select(func.count()).select_from(BandMetricRaw)) or 0
-    for i in range(0, len(band_rows), 1000):
-        session.execute(
-            insert(BandMetricRaw).values(band_rows[i : i + 1000]).on_conflict_do_nothing()
-        )
-    after = session.scalar(select(func.count()).select_from(BandMetricRaw)) or 0
+    before = await session.scalar(select(func.count()).select_from(BandMetricRaw)) or 0
+    await session.execute(insert(BandMetricRaw.__table__).on_conflict_do_nothing(), band_rows)
+    after = await session.scalar(select(func.count()).select_from(BandMetricRaw)) or 0
     report.band_rows_inserted = after - before
 
     # Biomarkers
     bio = _read(folder, "biomarker_results.json")
-    _upsert(
+    await _upsert(
         session,
         LabDocument,
         [
@@ -192,11 +191,11 @@ def load(folder: Path, session: Session) -> LoadReport:
                 interpretation=r["interpretation"],
             )
         )
-    _upsert(session, BiomarkerResult, bio_rows, report)
+    await _upsert(session, BiomarkerResult, bio_rows, report)
 
     # YouAge: one row per (member, calculated_at); skip if already present.
     existing_youage = set(
-        session.execute(select(YouAgeScore.member_id, YouAgeScore.calculated_at)).all()
+        (await session.execute(select(YouAgeScore.member_id, YouAgeScore.calculated_at))).all()
     )
     youage_rows = []
     for s in _read(folder, "youage.json")["scores"]:
@@ -214,7 +213,7 @@ def load(folder: Path, session: Session) -> LoadReport:
                 organs=s.get("organs", []),
             )
         )
-    _upsert(session, YouAgeScore, youage_rows, report)
+    await _upsert(session, YouAgeScore, youage_rows, report)
 
     # Protocols
     body_keys = (
@@ -225,7 +224,7 @@ def load(folder: Path, session: Session) -> LoadReport:
         "medications",
         "interception",
     )
-    _upsert(
+    await _upsert(
         session,
         Protocol,
         [
@@ -246,7 +245,7 @@ def load(folder: Path, session: Session) -> LoadReport:
 
     # Intake answers and consent
     sheets = _read(folder, "case_sheets.json")["case_sheets"]
-    _upsert(
+    await _upsert(
         session,
         IntakeAnswers,
         [
@@ -255,8 +254,8 @@ def load(folder: Path, session: Session) -> LoadReport:
         ],
         report,
     )
-    program_start = dict(session.execute(select(Member.id, Member.program_start)).all())
-    _upsert(
+    program_start = dict((await session.execute(select(Member.id, Member.program_start))).all())
+    await _upsert(
         session,
         Consent,
         [
@@ -272,14 +271,18 @@ def load(folder: Path, session: Session) -> LoadReport:
         report,
     )
 
-    session.commit()
+    await session.commit()
     return report
+
+
+async def _run(folder: Path) -> LoadReport:
+    async with SessionLocal() as session:
+        return await load(folder, session)
 
 
 def main(argv: list[str]) -> None:
     folder = Path(argv[1] if len(argv) > 1 else get_settings().seed_data_path)
-    with SessionLocal() as session:
-        report = load(folder, session)
+    report = asyncio.run(_run(folder))
     print(report.summary())
     for line in report.band_unit_mismatches:
         print("unit mismatch:", line)

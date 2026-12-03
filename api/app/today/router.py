@@ -8,6 +8,6 @@ router = APIRouter(prefix="/me", tags=["today"])
 
 
 @router.get("/today", response_model=TodayOut)
-def today(scope: CurrentMember, as_of: AsOf) -> TodayOut:
+async def today(scope: CurrentMember, as_of: AsOf) -> TodayOut:
     """Today's single action, decided by the ordered rules (no AI)."""
-    return build_today(scope.db, scope.member, as_of)
+    return await build_today(scope.db, scope.member, as_of)

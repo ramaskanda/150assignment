@@ -11,7 +11,7 @@ router = APIRouter(prefix="/me", tags=["band"])
 
 
 @router.get("/band", response_model=BandHistoryOut)
-def band_history(
+async def band_history(
     scope: CurrentMember,
     as_of: AsOf,
     start: Annotated[date | None, Query()] = None,
@@ -22,12 +22,12 @@ def band_history(
     end = end or as_of
     start = start or end - timedelta(days=13)
     try:
-        result = get_band_history(
+        result = await get_band_history(
             scope.db, scope.member, as_of, metrics, start, end, actor=f"member:{scope.member.id}"
         )
     except ToolInputError as exc:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, str(exc)) from exc
-    scope.db.commit()
+    await scope.db.commit()
     return BandHistoryOut(
         member_id=scope.member.id,
         as_of=as_of,

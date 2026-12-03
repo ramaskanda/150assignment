@@ -10,7 +10,7 @@ Two features for a physician-led preventive health programme:
 ## Repository layout
 
 ```
-api/   FastAPI + SQLAlchemy 2 + Alembic (Python 3.12). Deployed as its own service.
+api/   FastAPI + async SQLAlchemy 2 (psycopg 3) + Alembic (Python 3.12). Deployed as its own service.
 ui/    React + Vite (TypeScript). A static bundle served by nginx; deployed as its own service.
 ```
 
@@ -61,7 +61,7 @@ npm run dev                           # http://localhost:3000
 
 ```bash
 createdb concierge_test               # dropped and rebuilt on every run
-cd api && uv run pytest               # 109 tests
+cd api && uv run pytest               # 110 tests
 uv run ruff check . && uv run ruff format --check .
 cd ../ui && npm run typecheck
 ```
@@ -138,7 +138,7 @@ One question becomes one model request, plus at most two Band-history lookups (`
 3. **Model call** (`llm.py`, prompt included). It goes through LiteLLM, so any provider works. Switch provider by changing `LLM_MODEL`, e.g. `anthropic/claude-opus-5-5`, `openai/<model>`, `gemini/<model>`, `bedrock/<id>`, `ollama/<model>`, or any OpenAI-compatible server via `LLM_API_BASE`.
    - The fixed rules come first, then the member record. Providers that cache prompt prefixes can reuse the rules across all members. Where a provider supports explicit cache breakpoints (Anthropic), one is placed after the record.
    - The reply is a JSON object: `status`, `answer`, `cited_ids`, `safety_flag`.
-     - It's requested through `response_format` where the model supports it. Set `LLM_STRUCTURED_OUTPUT=false` for models that reject it.
+     - It's requested through `response_format` where the model supports it. Set `LLM_STRUCTURED_OUTPUT=false` for models that reject it, including Anthropic Opus 5.5 (LiteLLM sends it to Anthropic as a forced tool call, which that model refuses); the live deploy uses `false`.
      - The prompt describes the format either way, and the parser tolerates code fences.
    - For dates older than 30 days the model may call `get_band_history`. The tool always reads the signed-in member, never a member the model names, and is capped at 92 days per call and 2 calls per question. After 2 calls the next request disallows tools, so the model must answer.
    - One deadline covers all rounds. Settings a provider doesn't support are dropped rather than raising an error (`drop_params`).

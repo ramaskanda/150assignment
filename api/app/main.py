@@ -13,8 +13,8 @@ from app.members.router import router as members_router
 from app.today.router import router as today_router
 
 
-def health(db: DbSession) -> dict[str, str]:
-    db.execute(text("SELECT 1"))
+async def health(db: DbSession) -> dict[str, str]:
+    await db.execute(text("SELECT 1"))
     return {"status": "ok"}
 
 

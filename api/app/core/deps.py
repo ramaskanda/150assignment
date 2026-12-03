@@ -3,25 +3,25 @@ from datetime import date
 from typing import Annotated
 
 from fastapi import Depends, Header, HTTPException, Query, status
-from sqlalchemy.orm import Session
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import Settings, get_settings
 from app.core.database import get_session, scope_to_member
 from app.members import crud as members_crud
 from app.members.models import Member
 
-DbSession = Annotated[Session, Depends(get_session)]
+DbSession = Annotated[AsyncSession, Depends(get_session)]
 
 AppSettings = Annotated[Settings, Depends(get_settings)]
 
 
 @dataclass
 class MemberScope:
-    db: Session
+    db: AsyncSession
     member: Member
 
 
-def get_member_scope(
+async def get_member_scope(
     db: DbSession,
     x_member_id: Annotated[str | None, Header(alias="X-Member-Id")] = None,
 ) -> MemberScope:
@@ -34,7 +34,7 @@ def get_member_scope(
     if not x_member_id:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "X-Member-Id header required")
     scope_to_member(db, x_member_id)
-    member = members_crud.get_member(db, x_member_id)
+    member = await members_crud.get_member(db, x_member_id)
     if member is None:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Unknown or inactive member")
     return MemberScope(db=db, member=member)

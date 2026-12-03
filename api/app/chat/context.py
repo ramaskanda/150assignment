@@ -16,7 +16,7 @@ appear here (or that a tool call returned in the same turn).
 from dataclasses import dataclass, field
 from datetime import date, timedelta
 
-from sqlalchemy.orm import Session
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.band import crud as band
 from app.clinical import crud as clinical
@@ -76,8 +76,8 @@ def _fmt_range(low: float | None, high: float | None) -> str:
     return f"{fmt_num(low, 2)}–{fmt_num(high, 2)}"
 
 
-def build_member_context(
-    db: Session, member: Member, as_of: date, today: TodayOut, daily_days: int
+async def build_member_context(
+    db: AsyncSession, member: Member, as_of: date, today: TodayOut, daily_days: int
 ) -> MemberContext:
     facts: dict[str, Fact] = {}
     lines: list[str] = []
@@ -88,12 +88,12 @@ def build_member_context(
 
     cutoff = band.as_of_cutoff(as_of, member.timezone)
     window_start = as_of - timedelta(days=daily_days - 1)
-    cov_start, cov_end = band.coverage(db, member.id, cutoff)
+    cov_start, cov_end = await band.coverage(db, member.id, cutoff)
 
-    protocol = clinical.get_active_protocol(db, member.id)
-    biomarkers = clinical.list_biomarkers(db, member.id, measured_on_or_before=as_of)
-    youage = clinical.latest_youage(db, member.id)
-    intake = clinical.get_intake(db, member.id)
+    protocol = await clinical.get_active_protocol(db, member.id)
+    biomarkers = await clinical.list_biomarkers(db, member.id, measured_on_or_before=as_of)
+    youage = await clinical.latest_youage(db, member.id)
+    intake = await clinical.get_intake(db, member.id)
 
     panel_dates = sorted({b.measured_at for b in biomarkers}, reverse=True)[:2]
 
@@ -264,7 +264,9 @@ def build_member_context(
             add(Fact(f"intake:{key}", f"Intake: {key.replace('_', ' ')}", None, f"{key}: {value}"))
 
     # Band, last N days
-    readings = band.latest_readings(db, member.id, window_start, as_of, cutoff, BAND_TABLE_CODES)
+    readings = await band.latest_readings(
+        db, member.id, window_start, as_of, cutoff, BAND_TABLE_CODES
+    )
     lines.append(
         f"## Band daily values {fmt_day_range(window_start, as_of)} "
         "(sleep and overnight values are dated by the morning the night ended; '—' = missing)"

@@ -72,7 +72,7 @@ class FakeCompletion:
         self.steps = list(steps)
         self.calls: list[dict] = []
 
-    def __call__(self, **params):
+    async def __call__(self, **params):
         self.calls.append(json.loads(json.dumps(params, default=lambda o: o.__dict__)))
         step = self.steps.pop(0)
         if isinstance(step, Exception):
@@ -98,6 +98,10 @@ def request(band_history=None, history=()):
     )
 
 
+async def _no_tool(*args):
+    return ToolOutput("", [])
+
+
 def provider(fake, **kw):
     return LiteLLMProvider("openai/model-x", completion=fake, **kw)
 
@@ -105,12 +109,12 @@ def provider(fake, **kw):
 # ---------------------------------------------------------------- unit tests
 
 
-def test_request_shape():
+async def test_request_shape():
     fake = FakeCompletion(
         final(answer="3,296 steps on 26 Nov 2026.", cited=["band:steps:2026-11-26"])
     )
     history = [HistoryTurn("How did I sleep?", "You slept 7 h on 26 Nov 2026.")]
-    result = provider(fake).answer(request(band_history=lambda *a: None, history=history))
+    result = await provider(fake).answer(request(band_history=_no_tool, history=history))
 
     assert result.status == AnswerStatus.answered
     assert result.cited_ids == ["band:steps:2026-11-26"]
@@ -132,9 +136,9 @@ def test_request_shape():
     assert sent["messages"][-1]["content"] == "How many steps did I do?"
 
 
-def test_cache_breakpoint_only_where_supported():
+async def test_cache_breakpoint_only_where_supported():
     fake = FakeCompletion(final(status="not_in_data"))
-    provider(fake, prompt_cache=True).answer(request())
+    await provider(fake, prompt_cache=True).answer(request())
     blocks = fake.calls[0]["messages"][0]["content"]
     assert "cache_control" not in blocks[0]
     assert blocks[1] == {
@@ -144,17 +148,17 @@ def test_cache_breakpoint_only_where_supported():
     }
 
 
-def test_rules_text_is_identical_across_members():
+async def test_rules_text_is_identical_across_members():
     a, b = FakeCompletion(final(status="not_in_data")), FakeCompletion(final(status="not_in_data"))
-    provider(a, prompt_cache=True).answer(request())
+    await provider(a, prompt_cache=True).answer(request())
     other = MemberContext("MBR-Y", date(2026, 11, 20), "# other record", {})
-    provider(b, prompt_cache=True).answer(LLMRequest(other, [], "hi", 30))
+    await provider(b, prompt_cache=True).answer(LLMRequest(other, [], "hi", 30))
     assert a.calls[0]["messages"][0]["content"][0] == b.calls[0]["messages"][0]["content"][0]
 
 
-def test_settings_pass_through():
+async def test_settings_pass_through():
     fake = FakeCompletion(final(status="not_in_data"))
-    provider(
+    await provider(
         fake,
         api_key="sk-test",
         api_base="http://localhost:11434",
@@ -175,17 +179,17 @@ def test_get_provider_from_settings():
         get_provider(Settings(llm_provider="anthropic"))
 
 
-def test_no_tool_offered_without_callback():
+async def test_no_tool_offered_without_callback():
     fake = FakeCompletion(final(status="not_in_data"))
-    provider(fake).answer(request(band_history=None))
+    await provider(fake).answer(request(band_history=None))
     assert "tools" not in fake.calls[0]
 
 
-def test_tool_round_trip_adds_facts_and_sums_usage():
+async def test_tool_round_trip_adds_facts_and_sums_usage():
     fact = Fact("band:steps:2026-10-01", "Band steps", date(2026, 10, 1), "steps 8123 on 1 Oct")
     seen = []
 
-    def band_history(metrics, start, end):
+    async def band_history(metrics, start, end):
         seen.append((metrics, start, end))
         return ToolOutput("[band:steps:2026-10-01] steps 8123 on 1 Oct", [fact])
 
@@ -193,7 +197,7 @@ def test_tool_round_trip_adds_facts_and_sums_usage():
         tool_call({"metrics": ["steps"], "start": "2026-10-01", "end": "2026-10-01"}),
         final(answer="8,123 steps on 1 Oct 2026.", cited=["band:steps:2026-10-01"]),
     )
-    result = provider(fake).answer(request(band_history))
+    result = await provider(fake).answer(request(band_history))
 
     assert seen == [(["steps"], "2026-10-01", "2026-10-01")]
     assert result.extra_facts == {"band:steps:2026-10-01": fact}
@@ -209,16 +213,16 @@ def test_tool_round_trip_adds_facts_and_sums_usage():
     }
 
 
-def test_tool_limit_per_question():
+async def test_tool_limit_per_question():
     calls = []
 
-    def band_history(metrics, start, end):
+    async def band_history(metrics, start, end):
         calls.append(start)
         return ToolOutput("No readings.", [])
 
     args = {"metrics": ["steps"], "start": "2026-10-01", "end": "2026-10-02"}
     fake = FakeCompletion(tool_call(args, args, args), final(status="not_in_data"))
-    result = provider(fake).answer(request(band_history))
+    result = await provider(fake).answer(request(band_history))
 
     assert len(calls) == 2
     tool_msgs = [m for m in fake.calls[1]["messages"] if m["role"] == "tool"]
@@ -234,25 +238,25 @@ def test_tool_limit_per_question():
         ("{not json", "not valid JSON"),
     ],
 )
-def test_bad_tool_input_is_reported_to_the_model(args, expected):
-    def band_history(metrics, start, end):
+async def test_bad_tool_input_is_reported_to_the_model(args, expected):
+    async def band_history(metrics, start, end):
         raise ToolInputError("range is limited to 92 days")
 
     fake = FakeCompletion(tool_call(args, raw=True), final(status="not_in_data"))
-    result = provider(fake).answer(request(band_history))
+    result = await provider(fake).answer(request(band_history))
     tool_msg = fake.calls[1]["messages"][-1]
     assert tool_msg["content"].startswith("Error:") and expected in tool_msg["content"]
     assert expected in result.tool_calls[0]["error"]
 
 
-def test_reply_wrapped_in_text_or_fences_still_parses():
+async def test_reply_wrapped_in_text_or_fences_still_parses():
     fake = FakeCompletion(final(answer="ok", cited=["band:steps:2026-11-26"], fenced=True))
-    assert provider(fake).answer(request()).answer == "ok"
+    assert (await provider(fake).answer(request())).answer == "ok"
 
 
-def test_safety_flag_is_returned():
+async def test_safety_flag_is_returned():
     fake = FakeCompletion(final(flag="medication"))
-    assert provider(fake).answer(request()).safety_flag == "medication"
+    assert (await provider(fake).answer(request())).safety_flag == "medication"
 
 
 @pytest.mark.parametrize(
@@ -262,15 +266,15 @@ def test_safety_flag_is_returned():
         litellm.exceptions.ContentPolicyViolationError("blocked", "model-x", "openai"),
     ],
 )
-def test_refusals_raise(step):
+async def test_refusals_raise(step):
     with pytest.raises(ProviderRefused):
-        provider(FakeCompletion(step)).answer(request())
+        await provider(FakeCompletion(step)).answer(request())
 
 
-def test_timeout_becomes_provider_timeout():
+async def test_timeout_becomes_provider_timeout():
     exc = litellm.exceptions.Timeout("slow", "model-x", "openai")
     with pytest.raises(ProviderTimeout):
-        provider(FakeCompletion(exc)).answer(request())
+        await provider(FakeCompletion(exc)).answer(request())
 
 
 @pytest.mark.parametrize(
@@ -280,9 +284,9 @@ def test_timeout_becomes_provider_timeout():
         final(finish="length"),
     ],
 )
-def test_unusable_output_raises(bad):
+async def test_unusable_output_raises(bad):
     with pytest.raises(RuntimeError):
-        provider(FakeCompletion(bad)).answer(request())
+        await provider(FakeCompletion(bad)).answer(request())
 
 
 # ---------------------------------------------------------------- end to end

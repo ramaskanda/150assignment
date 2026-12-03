@@ -8,6 +8,6 @@ router = APIRouter(prefix="/me", tags=["escalations"])
 
 
 @router.get("/escalations", response_model=list[EscalationOut])
-def list_escalations(scope: CurrentMember) -> list[EscalationOut]:
+async def list_escalations(scope: CurrentMember) -> list[EscalationOut]:
     name = scope.member.physician.display_name
-    return [escalation_out(e, name) for e in crud.list_escalations(scope.db, scope.member.id)]
+    return [escalation_out(e, name) for e in await crud.list_escalations(scope.db, scope.member.id)]

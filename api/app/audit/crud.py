@@ -1,12 +1,12 @@
 from typing import Any
 
-from sqlalchemy.orm import Session
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.audit.models import AuditLog
 
 
 def log(
-    db: Session,
+    db: AsyncSession,
     *,
     actor: str,
     member_id: str | None,

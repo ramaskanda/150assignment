@@ -7,11 +7,12 @@ schema is dropped and recreated, so never point this at real data.
 import os
 
 TEST_DB = os.environ.get("TEST_DATABASE_URL", "postgresql+psycopg://localhost:5432/concierge_test")
+# Must be set before app modules import settings.
 os.environ["DATABASE_URL"] = TEST_DB
-os.environ.setdefault(
-    "LITELLM_LOCAL_MODEL_COST_MAP", "True"
-)  # must be set before app modules import settings
+os.environ["DB_NULL_POOL"] = "true"  # each TestClient / asyncio.run has its own event loop
+os.environ.setdefault("LITELLM_LOCAL_MODEL_COST_MAP", "True")
 
+import asyncio  # noqa: E402
 from pathlib import Path  # noqa: E402
 
 import pytest  # noqa: E402
@@ -40,9 +41,11 @@ def database():
     from app.core.database import SessionLocal
     from app.seed import load
 
-    with SessionLocal() as session:
-        report = load(SEED_DIR, session)
-    yield report
+    async def seed():
+        async with SessionLocal() as session:
+            return await load(SEED_DIR, session)
+
+    yield asyncio.run(seed())
 
 
 @pytest.fixture(scope="session")
