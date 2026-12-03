@@ -347,8 +347,11 @@ class LiteLLMProvider:
     # ----------------------------------------------------------------- helpers
     def _initial_messages(self, request: LLMRequest) -> list[Any]:
         if self.prompt_cache:
+            # Two cache breakpoints: the rules text is identical for every member,
+            # so it is cached once and shared; the member's context is cached per
+            # member and reused across their questions and tool rounds.
             system: Any = [
-                {"type": "text", "text": SYSTEM_PROMPT},
+                {"type": "text", "text": SYSTEM_PROMPT, "cache_control": {"type": "ephemeral"}},
                 {
                     "type": "text",
                     "text": request.context.text,
@@ -443,7 +446,8 @@ class LiteLLMProvider:
 
 def _supports_prompt_caching(model: str) -> bool:
     try:
-        return bool(litellm.supports_prompt_caching(model=model))
+        # Lives in litellm.utils; the top-level name doesn't exist in this version.
+        return bool(litellm.utils.supports_prompt_caching(model=model))
     except Exception:  # noqa: BLE001 - unknown model: just don't add breakpoints
         return False
 

@@ -1,6 +1,6 @@
 # Railway service "web". In the service settings set:
 #   Root Directory: /ui      Config file path: /ui/railway.toml
-# Set VITE_API_URL as a service variable; Railway passes it as a build arg.
+# Set VITE_API_URL and VITE_API_KEY as service variables; Railway passes them as build args.
 [build]
 builder = "DOCKERFILE"
 dockerfilePath = "Dockerfile"

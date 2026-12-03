@@ -24,6 +24,7 @@ from app.chat.llm import (
     ProviderRefused,
     ProviderTimeout,
     ToolOutput,
+    _supports_prompt_caching,
     get_provider,
 )
 from app.chat.router import get_chat_pipeline
@@ -136,16 +137,29 @@ async def test_request_shape():
     assert sent["messages"][-1]["content"] == "How many steps did I do?"
 
 
-async def test_cache_breakpoint_only_where_supported():
+async def test_cache_breakpoints_on_shared_rules_and_member_context():
     fake = FakeCompletion(final(status="not_in_data"))
     await provider(fake, prompt_cache=True).answer(request())
     blocks = fake.calls[0]["messages"][0]["content"]
-    assert "cache_control" not in blocks[0]
+    assert blocks[0]["cache_control"] == {"type": "ephemeral"}
     assert blocks[1] == {
         "type": "text",
         "text": CONTEXT.text,
         "cache_control": {"type": "ephemeral"},
     }
+
+
+def test_prompt_caching_detected_for_supported_models():
+    # Guards the lookup itself: a wrong function name used to be swallowed and
+    # silently turned caching off.
+    assert _supports_prompt_caching("anthropic/claude-haiku-5-5") is True
+    assert _supports_prompt_caching("not-a-provider/unknown-model") is False
+
+
+async def test_no_cache_markers_when_unsupported():
+    fake = FakeCompletion(final(status="not_in_data"))
+    await provider(fake, prompt_cache=False).answer(request())
+    assert isinstance(fake.calls[0]["messages"][0]["content"], str)
 
 
 async def test_rules_text_is_identical_across_members():

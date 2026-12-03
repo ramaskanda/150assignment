@@ -7,6 +7,7 @@ import type {
 } from "./types";
 
 const BASE_URL = (import.meta.env.VITE_API_URL ?? "http://localhost:8000").replace(/\/$/, "");
+const API_KEY = import.meta.env.VITE_API_KEY;
 
 export class ApiError extends Error {
   constructor(
@@ -34,6 +35,7 @@ async function request<T>(path: string, opts: RequestOptions = {}): Promise<T> {
     if (v) url.searchParams.set(k, v);
   }
   const headers: Record<string, string> = {};
+  if (API_KEY) headers["X-API-Key"] = API_KEY;
   if (opts.memberId) headers["X-Member-Id"] = opts.memberId;
   if (opts.body !== undefined) headers["Content-Type"] = "application/json";
 

@@ -5,6 +5,8 @@ from typing import Any
 from pydantic import SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+MIN_API_KEY_LENGTH = 32
+
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
@@ -22,6 +24,11 @@ class Settings(BaseSettings):
 
     cors_origins: list[str] = ["http://localhost:3000"]
 
+    # Shared key every /api/v1 request must send as X-API-Key. Unset = no check
+    # (local dev and tests). It also ships in the web bundle, so it keeps out
+    # scanners and stray scripts; it does not identify the member.
+    api_key: SecretStr | None = None
+
     # "Today" for the assignment. Callers may pass an earlier as_of for testing.
     default_as_of: date = date(2026, 11, 27)
 
@@ -30,7 +37,7 @@ class Settings(BaseSettings):
     # Any LiteLLM model string: anthropic/<model>, openai/<model>, gemini/<model>,
     # bedrock/<model>, azure/<deployment>, ollama/<model>, openai/<model> + LLM_API_BASE
     # for any OpenAI-compatible server.
-    llm_model: str = "anthropic/claude-opus-5-5"
+    llm_model: str = "anthropic/claude-haiku-5-5"
     llm_api_key: SecretStr | None = None  # else LiteLLM reads the provider's own env var
     llm_api_base: str | None = None  # self-hosted or OpenAI-compatible endpoint
     llm_max_tokens: int = 16000
@@ -47,6 +54,18 @@ class Settings(BaseSettings):
 
     seed_on_start: bool = False
     seed_data_path: str = "seed_data"
+
+    @field_validator("api_key")
+    @classmethod
+    def _strong_api_key(cls, v: SecretStr | None) -> SecretStr | None:
+        if v is None or not v.get_secret_value():
+            return None
+        if len(v.get_secret_value()) < MIN_API_KEY_LENGTH:
+            raise ValueError(
+                f"API_KEY must be at least {MIN_API_KEY_LENGTH} characters; generate one with "
+                "python -c 'import secrets; print(secrets.token_urlsafe(48))'"
+            )
+        return v
 
     @field_validator("database_url")
     @classmethod

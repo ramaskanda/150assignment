@@ -135,10 +135,10 @@ One question becomes one model request, plus at most two Band-history lookups (`
    - the last 30 days of Band data
 
    Every item carries a source ID.
-3. **Model call** (`llm.py`, prompt included). It goes through LiteLLM, so any provider works. Switch provider by changing `LLM_MODEL`, e.g. `anthropic/claude-opus-5-5`, `openai/<model>`, `gemini/<model>`, `bedrock/<id>`, `ollama/<model>`, or any OpenAI-compatible server via `LLM_API_BASE`.
-   - The fixed rules come first, then the member record. Providers that cache prompt prefixes can reuse the rules across all members. Where a provider supports explicit cache breakpoints (Anthropic), one is placed after the record.
+3. **Model call** (`llm.py`, prompt included). It goes through LiteLLM, so any provider works. Switch provider by changing `LLM_MODEL`, e.g. `anthropic/claude-haiku-5-5`, `openai/<model>`, `gemini/<model>`, `bedrock/<id>`, `ollama/<model>`, or any OpenAI-compatible server via `LLM_API_BASE`.
+   - The fixed rules come first, then the member record. Providers that cache prompt prefixes can reuse the rules across all members. Where the model supports explicit cache breakpoints (Anthropic, detected through LiteLLM's model list), two are placed: after the rules, shared by every member, and after the member's record, reused across that member's questions and tool rounds.
    - The reply is a JSON object: `status`, `answer`, `cited_ids`, `safety_flag`.
-     - It's requested through `response_format` where the model supports it. Set `LLM_STRUCTURED_OUTPUT=false` for models that reject it, including Anthropic Opus 5.5 (LiteLLM sends it to Anthropic as a forced tool call, which that model refuses); the live deploy uses `false`.
+     - It's requested through `response_format` where the model supports it. Set `LLM_STRUCTURED_OUTPUT=false` for models that reject it, including Anthropic Haiku 5.5 and Opus 5.5 (LiteLLM sends it to Anthropic as a forced tool call, which that model refuses); the live deploy uses `false`.
      - The prompt describes the format either way, and the parser tolerates code fences.
    - For dates older than 30 days the model may call `get_band_history`. The tool always reads the signed-in member, never a member the model names, and is capped at 92 days per call and 2 calls per question. After 2 calls the next request disallows tools, so the model must answer.
    - One deadline covers all rounds. Settings a provider doesn't support are dropped rather than raising an error (`drop_params`).
@@ -150,7 +150,7 @@ One question becomes one model request, plus at most two Band-history lookups (`
 
    A failed check, a model refusal or malformed output gives the member a safe fallback reply. A `safety_flag` from the model escalates to the physician.
 
-The default `LLM_MODEL` is `anthropic/claude-opus-5-5`. The model choice is still open; changing it needs only `LLM_MODEL` and that provider's key.
+The default `LLM_MODEL` is `anthropic/claude-haiku-5-5`, chosen for cost and speed; the answers are short and grounded in a supplied record, and the safety checks run in code either way. Changing it needs only `LLM_MODEL` and that provider's key.
 
 ## Deploying to Railway
 

@@ -5,7 +5,9 @@ COPY package.json package-lock.json ./
 RUN npm ci --no-audit --no-fund
 # VITE_* values are inlined at build time, so the API URL is a build arg.
 ARG VITE_API_URL
+ARG VITE_API_KEY
 ENV VITE_API_URL=$VITE_API_URL
+ENV VITE_API_KEY=$VITE_API_KEY
 COPY . .
 RUN npm run build
 
