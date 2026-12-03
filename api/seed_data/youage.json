@@ -1,0 +1,308 @@
+{
+ "description": "YouAge: biological age overall and per organ system. Precomputed; do not recalculate.",
+ "scores": [
+  {
+   "member_id": "MBR-001",
+   "chronological_age": 44.3,
+   "youage": 44.9,
+   "status": "complete",
+   "calculated_at": "2026-11-15",
+   "organs": [
+    {
+     "organ": "cardiovascular",
+     "organ_age": 49.2,
+     "explanation": "Older than actual age, driven by elevated ApoB, LDL and a genetically high Lp(a).",
+     "key_biomarkers": [
+      "Apolipoprotein B",
+      "LDL cholesterol",
+      "Lipoprotein(a) [Lp(a)]"
+     ]
+    },
+    {
+     "organ": "metabolic",
+     "organ_age": 43.1,
+     "explanation": "Healthy glucose and insulin control.",
+     "key_biomarkers": [
+      "HbA1c (glycosylated hemoglobin)",
+      "Fasting serum insulin"
+     ]
+    },
+    {
+     "organ": "liver",
+     "organ_age": 42.5,
+     "explanation": "Normal liver enzymes.",
+     "key_biomarkers": [
+      "ALT / SGPT",
+      "Gamma-glutamyl transferase (GGT)"
+     ]
+    },
+    {
+     "organ": "kidney",
+     "organ_age": 41.8,
+     "explanation": "Good kidney filtration.",
+     "key_biomarkers": [
+      "eGFR by MDRD formula"
+     ]
+    },
+    {
+     "organ": "immune",
+     "organ_age": 44.6,
+     "explanation": "Mild inflammation (hs-CRP), improving.",
+     "key_biomarkers": [
+      "High-sensitivity CRP (hs-CRP)"
+     ]
+    },
+    {
+     "organ": "endocrine",
+     "organ_age": 42.0,
+     "explanation": "Balanced thyroid and hormone markers.",
+     "key_biomarkers": [
+      "TSH",
+      "Total testosterone"
+     ]
+    }
+   ]
+  },
+  {
+   "member_id": "MBR-002",
+   "chronological_age": 41.6,
+   "youage": 41.2,
+   "status": "complete",
+   "calculated_at": "2026-11-19",
+   "organs": [
+    {
+     "organ": "cardiovascular",
+     "organ_age": 38.4,
+     "explanation": "Favourable lipid profile.",
+     "key_biomarkers": [
+      "Apolipoprotein B",
+      "HDL cholesterol"
+     ]
+    },
+    {
+     "organ": "metabolic",
+     "organ_age": 39.2,
+     "explanation": "Healthy glucose control.",
+     "key_biomarkers": [
+      "HbA1c (glycosylated hemoglobin)"
+     ]
+    },
+    {
+     "organ": "liver",
+     "organ_age": 39.8,
+     "explanation": "Normal liver enzymes.",
+     "key_biomarkers": [
+      "ALT / SGPT"
+     ]
+    },
+    {
+     "organ": "kidney",
+     "organ_age": 40.5,
+     "explanation": "Good kidney function.",
+     "key_biomarkers": [
+      "eGFR by MDRD formula"
+     ]
+    },
+    {
+     "organ": "immune",
+     "organ_age": 42.9,
+     "explanation": "Low iron stores and vitamin D weigh on this system.",
+     "key_biomarkers": [
+      "Ferritin",
+      "Vitamin D, total 25-OH"
+     ]
+    },
+    {
+     "organ": "endocrine",
+     "organ_age": 44.1,
+     "explanation": "Older than actual age, driven by a high-normal TSH and low vitamin D.",
+     "key_biomarkers": [
+      "TSH",
+      "Vitamin D, total 25-OH"
+     ]
+    }
+   ]
+  },
+  {
+   "member_id": "MBR-003",
+   "chronological_age": 52.4,
+   "youage": 56.1,
+   "status": "complete",
+   "calculated_at": "2026-11-07",
+   "organs": [
+    {
+     "organ": "cardiovascular",
+     "organ_age": 56.8,
+     "explanation": "Older than actual age: high triglycerides, low HDL, raised ApoB and homocysteine.",
+     "key_biomarkers": [
+      "Triglycerides",
+      "HDL cholesterol",
+      "Apolipoprotein B",
+      "Homocysteine"
+     ]
+    },
+    {
+     "organ": "metabolic",
+     "organ_age": 58.9,
+     "explanation": "Much older than actual age: HbA1c in the prediabetes range and rising insulin.",
+     "key_biomarkers": [
+      "HbA1c (glycosylated hemoglobin)",
+      "Fasting serum insulin",
+      "Fasting plasma glucose"
+     ]
+    },
+    {
+     "organ": "liver",
+     "organ_age": 57.3,
+     "explanation": "Raised ALT and GGT suggest liver stress.",
+     "key_biomarkers": [
+      "ALT / SGPT",
+      "Gamma-glutamyl transferase (GGT)"
+     ]
+    },
+    {
+     "organ": "kidney",
+     "organ_age": 55.6,
+     "explanation": "Mildly reduced filtration and high uric acid.",
+     "key_biomarkers": [
+      "eGFR by MDRD formula",
+      "Uric acid"
+     ]
+    },
+    {
+     "organ": "immune",
+     "organ_age": 55.0,
+     "explanation": "Raised hs-CRP indicates ongoing low-grade inflammation.",
+     "key_biomarkers": [
+      "High-sensitivity CRP (hs-CRP)"
+     ]
+    },
+    {
+     "organ": "endocrine",
+     "organ_age": 51.4,
+     "explanation": "Low-normal testosterone and cortisol above the reference range.",
+     "key_biomarkers": [
+      "Total testosterone",
+      "Cortisol"
+     ]
+    }
+   ]
+  },
+  {
+   "member_id": "MBR-004",
+   "chronological_age": 38.2,
+   "youage": null,
+   "status": "pending",
+   "pending_reason": "Kidney and immune systems could not be scored: required biomarkers were not tested.",
+   "calculated_at": "2026-09-04",
+   "organs": [
+    {
+     "organ": "cardiovascular",
+     "organ_age": 33.9,
+     "explanation": "Excellent lipid profile.",
+     "key_biomarkers": [
+      "Apolipoprotein B",
+      "HDL cholesterol"
+     ]
+    },
+    {
+     "organ": "metabolic",
+     "organ_age": 34.6,
+     "explanation": "Excellent glucose and insulin control.",
+     "key_biomarkers": [
+      "HbA1c (glycosylated hemoglobin)",
+      "Fasting serum insulin"
+     ]
+    },
+    {
+     "organ": "liver",
+     "organ_age": 35.2,
+     "explanation": "Normal liver enzymes.",
+     "key_biomarkers": [
+      "ALT / SGPT"
+     ]
+    },
+    {
+     "organ": "kidney",
+     "organ_age": null,
+     "explanation": "Not scored: creatinine and eGFR missing.",
+     "key_biomarkers": []
+    },
+    {
+     "organ": "immune",
+     "organ_age": null,
+     "explanation": "Not scored: hs-CRP missing.",
+     "key_biomarkers": []
+    },
+    {
+     "organ": "endocrine",
+     "organ_age": 36.8,
+     "explanation": "Healthy thyroid and cortisol.",
+     "key_biomarkers": [
+      "TSH",
+      "Cortisol"
+     ]
+    }
+   ]
+  },
+  {
+   "member_id": "MBR-005",
+   "chronological_age": 47.5,
+   "youage": 47.4,
+   "status": "complete",
+   "calculated_at": "2026-11-21",
+   "organs": [
+    {
+     "organ": "cardiovascular",
+     "organ_age": 46.2,
+     "explanation": "Near-optimal lipids, improving.",
+     "key_biomarkers": [
+      "Apolipoprotein B",
+      "LDL cholesterol"
+     ]
+    },
+    {
+     "organ": "metabolic",
+     "organ_age": 45.9,
+     "explanation": "Good glucose control.",
+     "key_biomarkers": [
+      "HbA1c (glycosylated hemoglobin)"
+     ]
+    },
+    {
+     "organ": "liver",
+     "organ_age": 49.0,
+     "explanation": "Slightly older than actual age due to ALT, now improving.",
+     "key_biomarkers": [
+      "ALT / SGPT"
+     ]
+    },
+    {
+     "organ": "kidney",
+     "organ_age": 46.5,
+     "explanation": "Good kidney function.",
+     "key_biomarkers": [
+      "eGFR by MDRD formula"
+     ]
+    },
+    {
+     "organ": "immune",
+     "organ_age": 47.3,
+     "explanation": "Low inflammation.",
+     "key_biomarkers": [
+      "High-sensitivity CRP (hs-CRP)"
+     ]
+    },
+    {
+     "organ": "endocrine",
+     "organ_age": 49.4,
+     "explanation": "Older than actual age: low-normal testosterone and high-normal cortisol.",
+     "key_biomarkers": [
+      "Total testosterone",
+      "Cortisol"
+     ]
+    }
+   ]
+  }
+ ]
+}

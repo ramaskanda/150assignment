@@ -1,0 +1,313 @@
+{
+ "description": "Each member's current protocol (care plan), signed by their physician.",
+ "protocols": [
+  {
+   "plan_id": "PLN-001",
+   "member_id": "MBR-001",
+   "status": "signed",
+   "signed_by": "PHY-01",
+   "issued_at": "2026-11-16",
+   "synopsis": "44-year-old male with raised ApoB and LDL and a genetically high Lp(a). Focus: lower atherogenic particles and raise omega-3 status.",
+   "daily_targets": {
+    "sleep_hours_min": 7,
+    "bedtime": "22:45",
+    "steps": 9000,
+    "active_minutes": 45
+   },
+   "weekly_training": {
+    "monday": "Strength training, 45 min",
+    "tuesday": "Zone 2 cardio, 40 min",
+    "wednesday": "Strength training, 45 min",
+    "thursday": "Zone 2 cardio, 40 min",
+    "friday": "Strength training, 45 min",
+    "saturday": "Brisk walk, 30 min",
+    "sunday": "Rest or mobility, 20 min"
+   },
+   "nutrition": [
+    "Increase soluble fibre to 25–30 g/day (oats, legumes, psyllium).",
+    "Limit saturated fat; replace butter and ghee with olive oil where possible.",
+    "Oily fish twice a week."
+   ],
+   "supplements": [
+    {
+     "name": "Omega-3 (EPA/DHA)",
+     "dose": "2 g/day",
+     "timing": "With lunch",
+     "reason": "Low Omega-3 Index; supports triglyceride reduction"
+    },
+    {
+     "name": "Vitamin D3",
+     "dose": "2,000 IU/day",
+     "timing": "With breakfast",
+     "reason": "Vitamin D below optimal"
+    },
+    {
+     "name": "Psyllium husk",
+     "dose": "5 g twice a day",
+     "timing": "Before meals",
+     "reason": "Soluble fibre to lower LDL"
+    }
+   ],
+   "medications": [],
+   "interception": [
+    {
+     "biomarker": "Apolipoprotein B",
+     "value": 104,
+     "unit": "mg/dL",
+     "reason": "Main driver of cardiovascular age",
+     "follow_up": "Retest in 12 weeks; physician to consider lipid-lowering therapy if not below 90"
+    },
+    {
+     "biomarker": "Lipoprotein(a) [Lp(a)]",
+     "value": 74,
+     "unit": "mg/dL",
+     "reason": "Genetic risk factor; makes ApoB control more important",
+     "follow_up": "No retest needed; inform family screening discussion"
+    }
+   ],
+   "next_review": "2027-02-10"
+  },
+  {
+   "plan_id": "PLN-002",
+   "member_id": "MBR-002",
+   "status": "signed",
+   "signed_by": "PHY-02",
+   "issued_at": "2026-11-20",
+   "synopsis": "41-year-old female with low iron stores, vitamin D deficiency and a high-normal TSH. Reports fatigue. Focus: rebuild iron and vitamin D.",
+   "daily_targets": {
+    "sleep_hours_min": 7.5,
+    "bedtime": "22:30",
+    "steps": 8000,
+    "active_minutes": 35
+   },
+   "weekly_training": {
+    "monday": "Yoga, 45 min",
+    "tuesday": "Brisk walk, 30 min",
+    "wednesday": "Strength training, 45 min",
+    "thursday": "Brisk walk, 30 min",
+    "friday": "Yoga, 45 min",
+    "saturday": "Zone 2 cardio, 40 min",
+    "sunday": "Rest or mobility, 20 min"
+   },
+   "nutrition": [
+    "Iron-rich foods daily (lentils, spinach, red meat twice a week) with vitamin C.",
+    "Avoid tea or coffee within an hour of iron-rich meals."
+   ],
+   "supplements": [
+    {
+     "name": "Iron bisglycinate",
+     "dose": "36 mg on alternate days",
+     "timing": "Morning, empty stomach",
+     "reason": "Low ferritin"
+    },
+    {
+     "name": "Vitamin D3",
+     "dose": "60,000 IU weekly for 8 weeks, then 2,000 IU/day",
+     "timing": "With a meal",
+     "reason": "Vitamin D deficiency"
+    },
+    {
+     "name": "Vitamin B12 (methylcobalamin)",
+     "dose": "1,500 mcg/day",
+     "timing": "Morning",
+     "reason": "Vitamin B12 below optimal"
+    }
+   ],
+   "medications": [],
+   "interception": [
+    {
+     "biomarker": "Ferritin",
+     "value": 18,
+     "unit": "ng/mL",
+     "reason": "Low iron stores",
+     "follow_up": "Retest ferritin and CBC in 8 weeks"
+    },
+    {
+     "biomarker": "TSH",
+     "value": 4.1,
+     "unit": "µIU/mL",
+     "reason": "High-normal; monitor",
+     "follow_up": "Retest with thyroid antibodies at next panel"
+    }
+   ],
+   "next_review": "2027-01-20"
+  },
+  {
+   "plan_id": "PLN-003",
+   "member_id": "MBR-003",
+   "status": "signed",
+   "signed_by": "PHY-01",
+   "issued_at": "2026-11-09",
+   "synopsis": "52-year-old male with known hypertension, prediabetes, high triglycerides, raised liver enzymes and high uric acid. Focus: metabolic health and blood pressure control.",
+   "daily_targets": {
+    "sleep_hours_min": 7,
+    "bedtime": "22:30",
+    "steps": 8000,
+    "active_minutes": 40
+   },
+   "weekly_training": {
+    "monday": "Brisk walk, 30 min",
+    "tuesday": "Strength training, 45 min",
+    "wednesday": "Zone 2 cardio, 40 min",
+    "thursday": "Brisk walk, 30 min",
+    "friday": "Strength training, 45 min",
+    "saturday": "Zone 2 cardio, 40 min",
+    "sunday": "Rest or mobility, 20 min"
+   },
+   "nutrition": [
+    "Cut refined carbohydrates and sugary drinks; aim for protein at every meal.",
+    "No alcohol during the first 12 weeks.",
+    "Limit salt to under 5 g/day."
+   ],
+   "supplements": [
+    {
+     "name": "Omega-3 (EPA/DHA)",
+     "dose": "2 g/day",
+     "timing": "With dinner",
+     "reason": "High triglycerides"
+    },
+    {
+     "name": "Magnesium glycinate",
+     "dose": "300 mg/day",
+     "timing": "Before bed",
+     "reason": "Sleep and blood pressure support"
+    }
+   ],
+   "medications": [
+    {
+     "name": "Telmisartan",
+     "dose": "40 mg once daily",
+     "note": "Prescribed by his previous cardiologist; continue as prescribed. Changes only by the physician."
+    }
+   ],
+   "interception": [
+    {
+     "biomarker": "HbA1c (glycosylated hemoglobin)",
+     "value": 6.3,
+     "unit": "%",
+     "reason": "Prediabetes range and rising",
+     "follow_up": "Physician review; repeat in 12 weeks"
+    },
+    {
+     "biomarker": "Uric acid",
+     "value": 8.3,
+     "unit": "mg/dL",
+     "reason": "Above reference range",
+     "follow_up": "Physician review"
+    },
+    {
+     "biomarker": "Gamma-glutamyl transferase (GGT)",
+     "value": 70,
+     "unit": "U/L",
+     "reason": "Liver stress with raised ALT",
+     "follow_up": "Liver ultrasound to be considered"
+    }
+   ],
+   "next_review": "2026-12-15"
+  },
+  {
+   "plan_id": "PLN-004",
+   "member_id": "MBR-004",
+   "status": "signed",
+   "signed_by": "PHY-02",
+   "issued_at": "2026-09-12",
+   "synopsis": "38-year-old female in excellent metabolic health. Focus: performance, recovery and raising omega-3 status. Kidney and inflammation markers to be added at the next panel.",
+   "daily_targets": {
+    "sleep_hours_min": 7.5,
+    "bedtime": "23:00",
+    "steps": 10000,
+    "active_minutes": 60
+   },
+   "weekly_training": {
+    "monday": "Strength training, 45 min",
+    "tuesday": "Zone 2 cardio, 40 min",
+    "wednesday": "Intervals, 30 min",
+    "thursday": "Strength training, 45 min",
+    "friday": "Zone 2 cardio, 40 min",
+    "saturday": "Long run, 60 min",
+    "sunday": "Rest or mobility, 20 min"
+   },
+   "nutrition": [
+    "Protein 1.6 g/kg body weight per day, spread across 4 meals.",
+    "Oily fish twice a week."
+   ],
+   "supplements": [
+    {
+     "name": "Omega-3 (EPA/DHA)",
+     "dose": "2 g/day",
+     "timing": "With dinner",
+     "reason": "Omega-3 Index below optimal"
+    },
+    {
+     "name": "Creatine monohydrate",
+     "dose": "3 g/day",
+     "timing": "Any time",
+     "reason": "Strength and performance"
+    }
+   ],
+   "medications": [],
+   "interception": [
+    {
+     "biomarker": "Omega-3 Index (DHA + EPA)",
+     "value": 5.2,
+     "unit": "%",
+     "reason": "Below optimal",
+     "follow_up": "Retest in 16 weeks"
+    }
+   ],
+   "next_review": "2026-12-10"
+  },
+  {
+   "plan_id": "PLN-005",
+   "member_id": "MBR-005",
+   "status": "signed",
+   "signed_by": "PHY-01",
+   "issued_at": "2026-11-23",
+   "synopsis": "47-year-old male with low-normal testosterone, high-normal cortisol and mildly raised ALT, all improving. Focus: stress, sleep consistency and daily movement.",
+   "daily_targets": {
+    "sleep_hours_min": 7,
+    "bedtime": "23:00",
+    "steps": 10000,
+    "active_minutes": 45
+   },
+   "weekly_training": {
+    "monday": "Strength training, 45 min",
+    "tuesday": "Brisk walk, 30 min",
+    "wednesday": "Strength training, 45 min",
+    "thursday": "Zone 2 cardio, 40 min",
+    "friday": "Strength training, 45 min",
+    "saturday": "Sport or long walk, 60 min",
+    "sunday": "Rest or mobility, 20 min"
+   },
+   "nutrition": [
+    "Limit alcohol to 2 drinks a week.",
+    "Protein 1.4 g/kg body weight per day."
+   ],
+   "supplements": [
+    {
+     "name": "Vitamin D3",
+     "dose": "2,000 IU/day",
+     "timing": "With breakfast",
+     "reason": "Vitamin D below optimal"
+    },
+    {
+     "name": "Omega-3 (EPA/DHA)",
+     "dose": "2 g/day",
+     "timing": "With lunch",
+     "reason": "Omega-3 Index below optimal"
+    }
+   ],
+   "medications": [],
+   "interception": [
+    {
+     "biomarker": "Total testosterone",
+     "value": 455,
+     "unit": "ng/dL",
+     "reason": "Low-normal",
+     "follow_up": "Retest with SHBG and free testosterone in 12 weeks"
+    }
+   ],
+   "next_review": "2027-01-15"
+  }
+ ]
+}

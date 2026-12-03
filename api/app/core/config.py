@@ -1,0 +1,67 @@
+from datetime import date
+from functools import lru_cache
+from typing import Any
+
+from pydantic import SecretStr, field_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+
+    app_name: str = "150 Concierge API"
+    environment: str = "local"
+
+    database_url: str = "postgresql+psycopg://localhost:5432/concierge"
+    # Non-login Postgres role the API switches to for member-scoped requests.
+    # Row-level security policies apply to this role (superusers bypass RLS).
+    app_db_role: str = "concierge_app"
+
+    cors_origins: list[str] = ["http://localhost:3000"]
+
+    # "Today" for the assignment. Callers may pass an earlier as_of for testing.
+    default_as_of: date = date(2026, 11, 27)
+
+    # Chat
+    llm_provider: str = "none"  # "none" | "litellm"
+    # Any LiteLLM model string: anthropic/<model>, openai/<model>, gemini/<model>,
+    # bedrock/<model>, azure/<deployment>, ollama/<model>, openai/<model> + LLM_API_BASE
+    # for any OpenAI-compatible server.
+    llm_model: str = "anthropic/claude-opus-5-5"
+    llm_api_key: SecretStr | None = None  # else LiteLLM reads the provider's own env var
+    llm_api_base: str | None = None  # self-hosted or OpenAI-compatible endpoint
+    llm_max_tokens: int = 16000
+    # Ask for the JSON reply via response_format. Turn off for models that reject it;
+    # the prompt still describes the format.
+    llm_structured_output: bool = True
+    # Passed straight to the provider, e.g. {"reasoning_effort": "low"} (JSON in env).
+    llm_extra_params: dict[str, Any] = {}
+    # Whole answer, all rounds. Must stay below pending_query_stale_seconds.
+    llm_timeout_seconds: float = 45.0
+    chat_history_turns: int = 6
+    context_daily_days: int = 30
+    pending_query_stale_seconds: int = 60
+
+    seed_on_start: bool = False
+    seed_data_path: str = "seed_data"
+
+    @field_validator("database_url")
+    @classmethod
+    def _use_psycopg_driver(cls, v: str) -> str:
+        # Railway and most hosts hand out postgres:// or postgresql:// URLs.
+        for prefix in ("postgres://", "postgresql://"):
+            if v.startswith(prefix):
+                return "postgresql+psycopg://" + v[len(prefix) :]
+        return v
+
+    @field_validator("app_db_role")
+    @classmethod
+    def _safe_identifier(cls, v: str) -> str:
+        if not v.replace("_", "").isalnum():
+            raise ValueError("app_db_role must be a plain identifier")
+        return v
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()

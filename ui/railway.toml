@@ -1,0 +1,12 @@
+# Railway service "web". In the service settings set:
+#   Root Directory: /ui      Config file path: /ui/railway.toml
+# Set VITE_API_URL as a service variable; Railway passes it as a build arg.
+[build]
+builder = "DOCKERFILE"
+dockerfilePath = "Dockerfile"
+watchPatterns = ["/ui/**"]
+
+[deploy]
+healthcheckPath = "/healthz"
+restartPolicyType = "ON_FAILURE"
+restartPolicyMaxRetries = 3

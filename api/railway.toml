@@ -1,0 +1,13 @@
+# Railway service "api". In the service settings set:
+#   Root Directory: /api      Config file path: /api/railway.toml
+[build]
+builder = "DOCKERFILE"
+dockerfilePath = "Dockerfile"
+# Only redeploy when the API changes.
+watchPatterns = ["/api/**"]
+
+[deploy]
+healthcheckPath = "/health"
+healthcheckTimeout = 120
+restartPolicyType = "ON_FAILURE"
+restartPolicyMaxRetries = 3

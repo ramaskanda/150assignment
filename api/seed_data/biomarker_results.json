@@ -1,0 +1,3850 @@
+{
+ "description": "Blood test results, two panels per member where available. See DATA_GUIDE.md.",
+ "results": [
+  {
+   "result_id": "RES-0001",
+   "member_id": "MBR-001",
+   "document_id": "DOC-001-1",
+   "biomarker_name": "Apolipoprotein B",
+   "category": "CARDIOVASCULAR",
+   "value": 118,
+   "value_text": null,
+   "unit": "mg/dL",
+   "measured_at": "2026-08-07",
+   "reference_range": {
+    "low": 60,
+    "high": 140
+   },
+   "optimal_range": {
+    "low": null,
+    "high": 80
+   },
+   "status": "outside_optimal",
+   "interpretation": "Within the reference range but outside 150's optimal target; worth improving over time."
+  },
+  {
+   "result_id": "RES-0002",
+   "member_id": "MBR-001",
+   "document_id": "DOC-001-1",
+   "biomarker_name": "LDL cholesterol",
+   "category": "CARDIOVASCULAR",
+   "value": 142,
+   "value_text": null,
+   "unit": "mg/dL",
+   "measured_at": "2026-08-07",
+   "reference_range": {
+    "low": null,
+    "high": 100
+   },
+   "optimal_range": {
+    "low": null,
+    "high": 70
+   },
+   "status": "above_reference",
+   "interpretation": "Above the reference range; flagged for physician review."
+  },
+  {
+   "result_id": "RES-0003",
+   "member_id": "MBR-001",
+   "document_id": "DOC-001-1",
+   "biomarker_name": "HDL cholesterol",
+   "category": "CARDIOVASCULAR",
+   "value": 44,
+   "value_text": null,
+   "unit": "mg/dL",
+   "measured_at": "2026-08-07",
+   "reference_range": {
+    "low": 40,
+    "high": null
+   },
+   "optimal_range": {
+    "low": 50,
+    "high": null
+   },
+   "status": "outside_optimal",
+   "interpretation": "Within the reference range but outside 150's optimal target; worth improving over time."
+  },
+  {
+   "result_id": "RES-0004",
+   "member_id": "MBR-001",
+   "document_id": "DOC-001-1",
+   "biomarker_name": "Triglycerides",
+   "category": "CARDIOVASCULAR",
+   "value": 180,
+   "value_text": null,
+   "unit": "mg/dL",
+   "measured_at": "2026-08-07",
+   "reference_range": {
+    "low": null,
+    "high": 150
+   },
+   "optimal_range": {
+    "low": null,
+    "high": 100
+   },
+   "status": "above_reference",
+   "interpretation": "Above the reference range; flagged for physician review."
+  },
+  {
+   "result_id": "RES-0005",
+   "member_id": "MBR-001",
+   "document_id": "DOC-001-1",
+   "biomarker_name": "Lipoprotein(a) [Lp(a)]",
+   "category": "CARDIOVASCULAR",
+   "value": 72,
+   "value_text": null,
+   "unit": "mg/dL",
+   "measured_at": "2026-08-07",
+   "reference_range": {
+    "low": null,
+    "high": 30
+   },
+   "optimal_range": {
+    "low": null,
+    "high": 30
+   },
+   "status": "above_reference",
+   "interpretation": "Above the reference range; flagged for physician review."
+  },
+  {
+   "result_id": "RES-0006",
+   "member_id": "MBR-001",
+   "document_id": "DOC-001-1",
+   "biomarker_name": "Homocysteine",
+   "category": "CARDIOVASCULAR",
+   "value": 11.2,
+   "value_text": null,
+   "unit": "µmol/L",
+   "measured_at": "2026-08-07",
+   "reference_range": {
+    "low": 3.7,
+    "high": 13.9
+   },
+   "optimal_range": {
+    "low": 5,
+    "high": 9
+   },
+   "status": "outside_optimal",
+   "interpretation": "Within the reference range but outside 150's optimal target; worth improving over time."
+  },
+  {
+   "result_id": "RES-0007",
+   "member_id": "MBR-001",
+   "document_id": "DOC-001-1",
+   "biomarker_name": "HbA1c (glycosylated hemoglobin)",
+   "category": "GLYCEMIC_CONTROL",
+   "value": 5.6,
+   "value_text": null,
+   "unit": "'%",
+   "measured_at": "2026-08-07",
+   "reference_range": {
+    "low": 4.2,
+    "high": 5.7
+   },
+   "optimal_range": {
+    "low": 4.6,
+    "high": 5.3
+   },
+   "status": "outside_optimal",
+   "interpretation": "Within the reference range but outside 150's optimal target; worth improving over time."
+  },
+  {
+   "result_id": "RES-0008",
+   "member_id": "MBR-001",
+   "document_id": "DOC-001-1",
+   "biomarker_name": "Fasting plasma glucose",
+   "category": "GLYCEMIC_CONTROL",
+   "value": 96,
+   "value_text": null,
+   "unit": "mg/dL",
+   "measured_at": "2026-08-07",
+   "reference_range": {
+    "low": 70,
+    "high": 100
+   },
+   "optimal_range": {
+    "low": 75,
+    "high": 90
+   },
+   "status": "outside_optimal",
+   "interpretation": "Within the reference range but outside 150's optimal target; worth improving over time."
+  },
+  {
+   "result_id": "RES-0009",
+   "member_id": "MBR-001",
+   "document_id": "DOC-001-1",
+   "biomarker_name": "Fasting serum insulin",
+   "category": "GLYCEMIC_CONTROL",
+   "value": 9.5,
+   "value_text": null,
+   "unit": "µIU/mL",
+   "measured_at": "2026-08-07",
+   "reference_range": {
+    "low": 3,
+    "high": 25
+   },
+   "optimal_range": {
+    "low": 3,
+    "high": 8
+   },
+   "status": "outside_optimal",
+   "interpretation": "Within the reference range but outside 150's optimal target; worth improving over time."
+  },
+  {
+   "result_id": "RES-0010",
+   "member_id": "MBR-001",
+   "document_id": "DOC-001-1",
+   "biomarker_name": "High-sensitivity CRP (hs-CRP)",
+   "category": "INFLAMMATORY",
+   "value": 1.8,
+   "value_text": null,
+   "unit": "mg/L",
+   "measured_at": "2026-08-07",
+   "reference_range": {
+    "low": null,
+    "high": 1.0
+   },
+   "optimal_range": {
+    "low": null,
+    "high": 0.5
+   },
+   "status": "above_reference",
+   "interpretation": "Above the reference range; flagged for physician review."
+  },
+  {
+   "result_id": "RES-0011",
+   "member_id": "MBR-001",
+   "document_id": "DOC-001-1",
+   "biomarker_name": "Vitamin D, total 25-OH",
+   "category": "VITAMINS_MINERALS",
+   "value": 22,
+   "value_text": null,
+   "unit": "ng/mL",
+   "measured_at": "2026-08-07",
+   "reference_range": {
+    "low": 30,
+    "high": 100
+   },
+   "optimal_range": {
+    "low": 40,
+    "high": 60
+   },
+   "status": "below_reference",
+   "interpretation": "Below the reference range; flagged for physician review."
+  },
+  {
+   "result_id": "RES-0012",
+   "member_id": "MBR-001",
+   "document_id": "DOC-001-1",
+   "biomarker_name": "Vitamin B12",
+   "category": "VITAMINS_MINERALS",
+   "value": 540,
+   "value_text": null,
+   "unit": "pg/mL",
+   "measured_at": "2026-08-07",
+   "reference_range": {
+    "low": 211,
+    "high": 911
+   },
+   "optimal_range": {
+    "low": 500,
+    "high": 900
+   },
+   "status": "optimal",
+   "interpretation": "Within 150's optimal range."
+  },
+  {
+   "result_id": "RES-0013",
+   "member_id": "MBR-001",
+   "document_id": "DOC-001-1",
+   "biomarker_name": "Ferritin",
+   "category": "IRON_HEMATOLOGY",
+   "value": 165,
+   "value_text": null,
+   "unit": "ng/mL",
+   "measured_at": "2026-08-07",
+   "reference_range": {
+    "low": 30,
+    "high": 400
+   },
+   "optimal_range": {
+    "low": 50,
+    "high": 150
+   },
+   "status": "outside_optimal",
+   "interpretation": "Within the reference range but outside 150's optimal target; worth improving over time."
+  },
+  {
+   "result_id": "RES-0014",
+   "member_id": "MBR-001",
+   "document_id": "DOC-001-1",
+   "biomarker_name": "Magnesium",
+   "category": "VITAMINS_MINERALS",
+   "value": 2.1,
+   "value_text": null,
+   "unit": "mg/dL",
+   "measured_at": "2026-08-07",
+   "reference_range": {
+    "low": 1.7,
+    "high": 2.4
+   },
+   "optimal_range": {
+    "low": 2.0,
+    "high": 2.4
+   },
+   "status": "optimal",
+   "interpretation": "Within 150's optimal range."
+  },
+  {
+   "result_id": "RES-0015",
+   "member_id": "MBR-001",
+   "document_id": "DOC-001-1",
+   "biomarker_name": "Omega-3 Index (DHA + EPA)",
+   "category": "CARDIOVASCULAR",
+   "value": 4.6,
+   "value_text": null,
+   "unit": "'%",
+   "measured_at": "2026-08-07",
+   "reference_range": {
+    "low": 4,
+    "high": 12
+   },
+   "optimal_range": {
+    "low": 8,
+    "high": 12
+   },
+   "status": "outside_optimal",
+   "interpretation": "Within the reference range but outside 150's optimal target; worth improving over time."
+  },
+  {
+   "result_id": "RES-0016",
+   "member_id": "MBR-001",
+   "document_id": "DOC-001-1",
+   "biomarker_name": "TSH",
+   "category": "HORMONAL",
+   "value": 2.1,
+   "value_text": null,
+   "unit": "µIU/mL",
+   "measured_at": "2026-08-07",
+   "reference_range": {
+    "low": 0.55,
+    "high": 4.78
+   },
+   "optimal_range": {
+    "low": 1.0,
+    "high": 2.5
+   },
+   "status": "optimal",
+   "interpretation": "Within 150's optimal range."
+  },
+  {
+   "result_id": "RES-0017",
+   "member_id": "MBR-001",
+   "document_id": "DOC-001-1",
+   "biomarker_name": "Total testosterone",
+   "category": "HORMONAL",
+   "value": 520,
+   "value_text": null,
+   "unit": "ng/dL",
+   "measured_at": "2026-08-07",
+   "reference_range": {
+    "low": 264,
+    "high": 916
+   },
+   "optimal_range": {
+    "low": 500,
+    "high": 900
+   },
+   "status": "optimal",
+   "interpretation": "Within 150's optimal range."
+  },
+  {
+   "result_id": "RES-0018",
+   "member_id": "MBR-001",
+   "document_id": "DOC-001-1",
+   "biomarker_name": "Cortisol",
+   "category": "HORMONAL",
+   "value": 14.2,
+   "value_text": null,
+   "unit": "µg/dL",
+   "measured_at": "2026-08-07",
+   "reference_range": {
+    "low": 6.2,
+    "high": 19.4
+   },
+   "optimal_range": {
+    "low": null,
+    "high": null
+   },
+   "status": "optimal",
+   "interpretation": "Within 150's optimal range."
+  },
+  {
+   "result_id": "RES-0019",
+   "member_id": "MBR-001",
+   "document_id": "DOC-001-1",
+   "biomarker_name": "ALT / SGPT",
+   "category": "HEPATOBILIARY",
+   "value": 31,
+   "value_text": null,
+   "unit": "U/L",
+   "measured_at": "2026-08-07",
+   "reference_range": {
+    "low": 3,
+    "high": 50
+   },
+   "optimal_range": {
+    "low": null,
+    "high": 30
+   },
+   "status": "outside_optimal",
+   "interpretation": "Within the reference range but outside 150's optimal target; worth improving over time."
+  },
+  {
+   "result_id": "RES-0020",
+   "member_id": "MBR-001",
+   "document_id": "DOC-001-1",
+   "biomarker_name": "Gamma-glutamyl transferase (GGT)",
+   "category": "HEPATOBILIARY",
+   "value": 29,
+   "value_text": null,
+   "unit": "U/L",
+   "measured_at": "2026-08-07",
+   "reference_range": {
+    "low": 5,
+    "high": 55
+   },
+   "optimal_range": {
+    "low": null,
+    "high": 30
+   },
+   "status": "optimal",
+   "interpretation": "Within 150's optimal range."
+  },
+  {
+   "result_id": "RES-0021",
+   "member_id": "MBR-001",
+   "document_id": "DOC-001-1",
+   "biomarker_name": "eGFR by MDRD formula",
+   "category": "KIDNEY_FUNCTION",
+   "value": 97,
+   "value_text": null,
+   "unit": "mL/min/1.73 m²",
+   "measured_at": "2026-08-07",
+   "reference_range": {
+    "low": 90,
+    "high": null
+   },
+   "optimal_range": {
+    "low": 90,
+    "high": null
+   },
+   "status": "optimal",
+   "interpretation": "Within 150's optimal range."
+  },
+  {
+   "result_id": "RES-0022",
+   "member_id": "MBR-001",
+   "document_id": "DOC-001-1",
+   "biomarker_name": "Serum creatinine",
+   "category": "KIDNEY_FUNCTION",
+   "value": 0.98,
+   "value_text": null,
+   "unit": "mg/dL",
+   "measured_at": "2026-08-07",
+   "reference_range": {
+    "low": 0.7,
+    "high": 1.3
+   },
+   "optimal_range": {
+    "low": 0.8,
+    "high": 1.1
+   },
+   "status": "optimal",
+   "interpretation": "Within 150's optimal range."
+  },
+  {
+   "result_id": "RES-0023",
+   "member_id": "MBR-001",
+   "document_id": "DOC-001-1",
+   "biomarker_name": "Uric acid",
+   "category": "KIDNEY_FUNCTION",
+   "value": 6.1,
+   "value_text": null,
+   "unit": "mg/dL",
+   "measured_at": "2026-08-07",
+   "reference_range": {
+    "low": 3.5,
+    "high": 7.2
+   },
+   "optimal_range": {
+    "low": null,
+    "high": 5.5
+   },
+   "status": "outside_optimal",
+   "interpretation": "Within the reference range but outside 150's optimal target; worth improving over time."
+  },
+  {
+   "result_id": "RES-0024",
+   "member_id": "MBR-001",
+   "document_id": "DOC-001-2",
+   "biomarker_name": "Apolipoprotein B",
+   "category": "CARDIOVASCULAR",
+   "value": 104,
+   "value_text": null,
+   "unit": "mg/dL",
+   "measured_at": "2026-11-14",
+   "reference_range": {
+    "low": 60,
+    "high": 140
+   },
+   "optimal_range": {
+    "low": null,
+    "high": 80
+   },
+   "status": "outside_optimal",
+   "interpretation": "ApoB is improving but still above 150's target; it is the main driver of this member's cardiovascular age."
+  },
+  {
+   "result_id": "RES-0025",
+   "member_id": "MBR-001",
+   "document_id": "DOC-001-2",
+   "biomarker_name": "LDL cholesterol",
+   "category": "CARDIOVASCULAR",
+   "value": 121,
+   "value_text": null,
+   "unit": "mg/dL",
+   "measured_at": "2026-11-14",
+   "reference_range": {
+    "low": null,
+    "high": 100
+   },
+   "optimal_range": {
+    "low": null,
+    "high": 70
+   },
+   "status": "above_reference",
+   "interpretation": "Above the reference range; flagged for physician review."
+  },
+  {
+   "result_id": "RES-0026",
+   "member_id": "MBR-001",
+   "document_id": "DOC-001-2",
+   "biomarker_name": "HDL cholesterol",
+   "category": "CARDIOVASCULAR",
+   "value": 46,
+   "value_text": null,
+   "unit": "mg/dL",
+   "measured_at": "2026-11-14",
+   "reference_range": {
+    "low": 40,
+    "high": null
+   },
+   "optimal_range": {
+    "low": 50,
+    "high": null
+   },
+   "status": "outside_optimal",
+   "interpretation": "Within the reference range but outside 150's optimal target; worth improving over time."
+  },
+  {
+   "result_id": "RES-0027",
+   "member_id": "MBR-001",
+   "document_id": "DOC-001-2",
+   "biomarker_name": "Triglycerides",
+   "category": "CARDIOVASCULAR",
+   "value": 142,
+   "value_text": null,
+   "unit": "mg/dL",
+   "measured_at": "2026-11-14",
+   "reference_range": {
+    "low": null,
+    "high": 150
+   },
+   "optimal_range": {
+    "low": null,
+    "high": 100
+   },
+   "status": "outside_optimal",
+   "interpretation": "Within the reference range but outside 150's optimal target; worth improving over time."
+  },
+  {
+   "result_id": "RES-0028",
+   "member_id": "MBR-001",
+   "document_id": "DOC-001-2",
+   "biomarker_name": "Lipoprotein(a) [Lp(a)]",
+   "category": "CARDIOVASCULAR",
+   "value": 74,
+   "value_text": null,
+   "unit": "mg/dL",
+   "measured_at": "2026-11-14",
+   "reference_range": {
+    "low": null,
+    "high": 30
+   },
+   "optimal_range": {
+    "low": null,
+    "high": 30
+   },
+   "status": "above_reference",
+   "interpretation": "Elevated Lp(a) is largely genetic and does not change much with lifestyle; it raises long-term cardiovascular risk alongside ApoB."
+  },
+  {
+   "result_id": "RES-0029",
+   "member_id": "MBR-001",
+   "document_id": "DOC-001-2",
+   "biomarker_name": "Homocysteine",
+   "category": "CARDIOVASCULAR",
+   "value": 10.1,
+   "value_text": null,
+   "unit": "µmol/L",
+   "measured_at": "2026-11-14",
+   "reference_range": {
+    "low": 3.7,
+    "high": 13.9
+   },
+   "optimal_range": {
+    "low": 5,
+    "high": 9
+   },
+   "status": "outside_optimal",
+   "interpretation": "Within the reference range but outside 150's optimal target; worth improving over time."
+  },
+  {
+   "result_id": "RES-0030",
+   "member_id": "MBR-001",
+   "document_id": "DOC-001-2",
+   "biomarker_name": "HbA1c (glycosylated hemoglobin)",
+   "category": "GLYCEMIC_CONTROL",
+   "value": 5.5,
+   "value_text": null,
+   "unit": "'%",
+   "measured_at": "2026-11-14",
+   "reference_range": {
+    "low": 4.2,
+    "high": 5.7
+   },
+   "optimal_range": {
+    "low": 4.6,
+    "high": 5.3
+   },
+   "status": "outside_optimal",
+   "interpretation": "Within the reference range but outside 150's optimal target; worth improving over time."
+  },
+  {
+   "result_id": "RES-0031",
+   "member_id": "MBR-001",
+   "document_id": "DOC-001-2",
+   "biomarker_name": "Fasting plasma glucose",
+   "category": "GLYCEMIC_CONTROL",
+   "value": 93,
+   "value_text": null,
+   "unit": "mg/dL",
+   "measured_at": "2026-11-14",
+   "reference_range": {
+    "low": 70,
+    "high": 100
+   },
+   "optimal_range": {
+    "low": 75,
+    "high": 90
+   },
+   "status": "outside_optimal",
+   "interpretation": "Within the reference range but outside 150's optimal target; worth improving over time."
+  },
+  {
+   "result_id": "RES-0032",
+   "member_id": "MBR-001",
+   "document_id": "DOC-001-2",
+   "biomarker_name": "Fasting serum insulin",
+   "category": "GLYCEMIC_CONTROL",
+   "value": 8.1,
+   "value_text": null,
+   "unit": "µIU/mL",
+   "measured_at": "2026-11-14",
+   "reference_range": {
+    "low": 3,
+    "high": 25
+   },
+   "optimal_range": {
+    "low": 3,
+    "high": 8
+   },
+   "status": "outside_optimal",
+   "interpretation": "Within the reference range but outside 150's optimal target; worth improving over time."
+  },
+  {
+   "result_id": "RES-0033",
+   "member_id": "MBR-001",
+   "document_id": "DOC-001-2",
+   "biomarker_name": "High-sensitivity CRP (hs-CRP)",
+   "category": "INFLAMMATORY",
+   "value": 1.2,
+   "value_text": null,
+   "unit": "mg/L",
+   "measured_at": "2026-11-14",
+   "reference_range": {
+    "low": null,
+    "high": 1.0
+   },
+   "optimal_range": {
+    "low": null,
+    "high": 0.5
+   },
+   "status": "above_reference",
+   "interpretation": "Above the reference range; flagged for physician review."
+  },
+  {
+   "result_id": "RES-0034",
+   "member_id": "MBR-001",
+   "document_id": "DOC-001-2",
+   "biomarker_name": "Vitamin D, total 25-OH",
+   "category": "VITAMINS_MINERALS",
+   "value": 34,
+   "value_text": null,
+   "unit": "ng/mL",
+   "measured_at": "2026-11-14",
+   "reference_range": {
+    "low": 30,
+    "high": 100
+   },
+   "optimal_range": {
+    "low": 40,
+    "high": 60
+   },
+   "status": "outside_optimal",
+   "interpretation": "Within the reference range but outside 150's optimal target; worth improving over time."
+  },
+  {
+   "result_id": "RES-0035",
+   "member_id": "MBR-001",
+   "document_id": "DOC-001-2",
+   "biomarker_name": "Vitamin B12",
+   "category": "VITAMINS_MINERALS",
+   "value": 560,
+   "value_text": null,
+   "unit": "pg/mL",
+   "measured_at": "2026-11-14",
+   "reference_range": {
+    "low": 211,
+    "high": 911
+   },
+   "optimal_range": {
+    "low": 500,
+    "high": 900
+   },
+   "status": "optimal",
+   "interpretation": "Within 150's optimal range."
+  },
+  {
+   "result_id": "RES-0036",
+   "member_id": "MBR-001",
+   "document_id": "DOC-001-2",
+   "biomarker_name": "Ferritin",
+   "category": "IRON_HEMATOLOGY",
+   "value": 158,
+   "value_text": null,
+   "unit": "ng/mL",
+   "measured_at": "2026-11-14",
+   "reference_range": {
+    "low": 30,
+    "high": 400
+   },
+   "optimal_range": {
+    "low": 50,
+    "high": 150
+   },
+   "status": "outside_optimal",
+   "interpretation": "Within the reference range but outside 150's optimal target; worth improving over time."
+  },
+  {
+   "result_id": "RES-0037",
+   "member_id": "MBR-001",
+   "document_id": "DOC-001-2",
+   "biomarker_name": "Magnesium",
+   "category": "VITAMINS_MINERALS",
+   "value": 2.1,
+   "value_text": null,
+   "unit": "mg/dL",
+   "measured_at": "2026-11-14",
+   "reference_range": {
+    "low": 1.7,
+    "high": 2.4
+   },
+   "optimal_range": {
+    "low": 2.0,
+    "high": 2.4
+   },
+   "status": "optimal",
+   "interpretation": "Within 150's optimal range."
+  },
+  {
+   "result_id": "RES-0038",
+   "member_id": "MBR-001",
+   "document_id": "DOC-001-2",
+   "biomarker_name": "Omega-3 Index (DHA + EPA)",
+   "category": "CARDIOVASCULAR",
+   "value": 6.9,
+   "value_text": null,
+   "unit": "'%",
+   "measured_at": "2026-11-14",
+   "reference_range": {
+    "low": 4,
+    "high": 12
+   },
+   "optimal_range": {
+    "low": 8,
+    "high": 12
+   },
+   "status": "outside_optimal",
+   "interpretation": "Within the reference range but outside 150's optimal target; worth improving over time."
+  },
+  {
+   "result_id": "RES-0039",
+   "member_id": "MBR-001",
+   "document_id": "DOC-001-2",
+   "biomarker_name": "TSH",
+   "category": "HORMONAL",
+   "value": 2.3,
+   "value_text": null,
+   "unit": "µIU/mL",
+   "measured_at": "2026-11-14",
+   "reference_range": {
+    "low": 0.55,
+    "high": 4.78
+   },
+   "optimal_range": {
+    "low": 1.0,
+    "high": 2.5
+   },
+   "status": "optimal",
+   "interpretation": "Within 150's optimal range."
+  },
+  {
+   "result_id": "RES-0040",
+   "member_id": "MBR-001",
+   "document_id": "DOC-001-2",
+   "biomarker_name": "Total testosterone",
+   "category": "HORMONAL",
+   "value": 545,
+   "value_text": null,
+   "unit": "ng/dL",
+   "measured_at": "2026-11-14",
+   "reference_range": {
+    "low": 264,
+    "high": 916
+   },
+   "optimal_range": {
+    "low": 500,
+    "high": 900
+   },
+   "status": "optimal",
+   "interpretation": "Within 150's optimal range."
+  },
+  {
+   "result_id": "RES-0041",
+   "member_id": "MBR-001",
+   "document_id": "DOC-001-2",
+   "biomarker_name": "Cortisol",
+   "category": "HORMONAL",
+   "value": 13.6,
+   "value_text": null,
+   "unit": "µg/dL",
+   "measured_at": "2026-11-14",
+   "reference_range": {
+    "low": 6.2,
+    "high": 19.4
+   },
+   "optimal_range": {
+    "low": null,
+    "high": null
+   },
+   "status": "optimal",
+   "interpretation": "Within 150's optimal range."
+  },
+  {
+   "result_id": "RES-0042",
+   "member_id": "MBR-001",
+   "document_id": "DOC-001-2",
+   "biomarker_name": "ALT / SGPT",
+   "category": "HEPATOBILIARY",
+   "value": 28,
+   "value_text": null,
+   "unit": "U/L",
+   "measured_at": "2026-11-14",
+   "reference_range": {
+    "low": 3,
+    "high": 50
+   },
+   "optimal_range": {
+    "low": null,
+    "high": 30
+   },
+   "status": "optimal",
+   "interpretation": "Within 150's optimal range."
+  },
+  {
+   "result_id": "RES-0043",
+   "member_id": "MBR-001",
+   "document_id": "DOC-001-2",
+   "biomarker_name": "Gamma-glutamyl transferase (GGT)",
+   "category": "HEPATOBILIARY",
+   "value": 26,
+   "value_text": null,
+   "unit": "U/L",
+   "measured_at": "2026-11-14",
+   "reference_range": {
+    "low": 5,
+    "high": 55
+   },
+   "optimal_range": {
+    "low": null,
+    "high": 30
+   },
+   "status": "optimal",
+   "interpretation": "Within 150's optimal range."
+  },
+  {
+   "result_id": "RES-0044",
+   "member_id": "MBR-001",
+   "document_id": "DOC-001-2",
+   "biomarker_name": "eGFR by MDRD formula",
+   "category": "KIDNEY_FUNCTION",
+   "value": 99,
+   "value_text": null,
+   "unit": "mL/min/1.73 m²",
+   "measured_at": "2026-11-14",
+   "reference_range": {
+    "low": 90,
+    "high": null
+   },
+   "optimal_range": {
+    "low": 90,
+    "high": null
+   },
+   "status": "optimal",
+   "interpretation": "Within 150's optimal range."
+  },
+  {
+   "result_id": "RES-0045",
+   "member_id": "MBR-001",
+   "document_id": "DOC-001-2",
+   "biomarker_name": "Serum creatinine",
+   "category": "KIDNEY_FUNCTION",
+   "value": 0.95,
+   "value_text": null,
+   "unit": "mg/dL",
+   "measured_at": "2026-11-14",
+   "reference_range": {
+    "low": 0.7,
+    "high": 1.3
+   },
+   "optimal_range": {
+    "low": 0.8,
+    "high": 1.1
+   },
+   "status": "optimal",
+   "interpretation": "Within 150's optimal range."
+  },
+  {
+   "result_id": "RES-0046",
+   "member_id": "MBR-001",
+   "document_id": "DOC-001-2",
+   "biomarker_name": "Uric acid",
+   "category": "KIDNEY_FUNCTION",
+   "value": 5.8,
+   "value_text": null,
+   "unit": "mg/dL",
+   "measured_at": "2026-11-14",
+   "reference_range": {
+    "low": 3.5,
+    "high": 7.2
+   },
+   "optimal_range": {
+    "low": null,
+    "high": 5.5
+   },
+   "status": "outside_optimal",
+   "interpretation": "Within the reference range but outside 150's optimal target; worth improving over time."
+  },
+  {
+   "result_id": "RES-0047",
+   "member_id": "MBR-002",
+   "document_id": "DOC-002-1",
+   "biomarker_name": "Apolipoprotein B",
+   "category": "CARDIOVASCULAR",
+   "value": 74,
+   "value_text": null,
+   "unit": "mg/dL",
+   "measured_at": "2026-08-14",
+   "reference_range": {
+    "low": 60,
+    "high": 140
+   },
+   "optimal_range": {
+    "low": null,
+    "high": 80
+   },
+   "status": "optimal",
+   "interpretation": "Within 150's optimal range."
+  },
+  {
+   "result_id": "RES-0048",
+   "member_id": "MBR-002",
+   "document_id": "DOC-002-1",
+   "biomarker_name": "LDL cholesterol",
+   "category": "CARDIOVASCULAR",
+   "value": 88,
+   "value_text": null,
+   "unit": "mg/dL",
+   "measured_at": "2026-08-14",
+   "reference_range": {
+    "low": null,
+    "high": 100
+   },
+   "optimal_range": {
+    "low": null,
+    "high": 70
+   },
+   "status": "outside_optimal",
+   "interpretation": "Within the reference range but outside 150's optimal target; worth improving over time."
+  },
+  {
+   "result_id": "RES-0049",
+   "member_id": "MBR-002",
+   "document_id": "DOC-002-1",
+   "biomarker_name": "HDL cholesterol",
+   "category": "CARDIOVASCULAR",
+   "value": 62,
+   "value_text": null,
+   "unit": "mg/dL",
+   "measured_at": "2026-08-14",
+   "reference_range": {
+    "low": 40,
+    "high": null
+   },
+   "optimal_range": {
+    "low": 50,
+    "high": null
+   },
+   "status": "optimal",
+   "interpretation": "Within 150's optimal range."
+  },
+  {
+   "result_id": "RES-0050",
+   "member_id": "MBR-002",
+   "document_id": "DOC-002-1",
+   "biomarker_name": "Triglycerides",
+   "category": "CARDIOVASCULAR",
+   "value": 84,
+   "value_text": null,
+   "unit": "mg/dL",
+   "measured_at": "2026-08-14",
+   "reference_range": {
+    "low": null,
+    "high": 150
+   },
+   "optimal_range": {
+    "low": null,
+    "high": 100
+   },
+   "status": "optimal",
+   "interpretation": "Within 150's optimal range."
+  },
+  {
+   "result_id": "RES-0051",
+   "member_id": "MBR-002",
+   "document_id": "DOC-002-1",
+   "biomarker_name": "Lipoprotein(a) [Lp(a)]",
+   "category": "CARDIOVASCULAR",
+   "value": 12,
+   "value_text": null,
+   "unit": "mg/dL",
+   "measured_at": "2026-08-14",
+   "reference_range": {
+    "low": null,
+    "high": 30
+   },
+   "optimal_range": {
+    "low": null,
+    "high": 30
+   },
+   "status": "optimal",
+   "interpretation": "Within 150's optimal range."
+  },
+  {
+   "result_id": "RES-0052",
+   "member_id": "MBR-002",
+   "document_id": "DOC-002-1",
+   "biomarker_name": "Homocysteine",
+   "category": "CARDIOVASCULAR",
+   "value": 12.8,
+   "value_text": null,
+   "unit": "µmol/L",
+   "measured_at": "2026-08-14",
+   "reference_range": {
+    "low": 3.7,
+    "high": 13.9
+   },
+   "optimal_range": {
+    "low": 5,
+    "high": 9
+   },
+   "status": "outside_optimal",
+   "interpretation": "Within the reference range but outside 150's optimal target; worth improving over time."
+  },
+  {
+   "result_id": "RES-0053",
+   "member_id": "MBR-002",
+   "document_id": "DOC-002-1",
+   "biomarker_name": "HbA1c (glycosylated hemoglobin)",
+   "category": "GLYCEMIC_CONTROL",
+   "value": 5.2,
+   "value_text": null,
+   "unit": "'%",
+   "measured_at": "2026-08-14",
+   "reference_range": {
+    "low": 4.2,
+    "high": 5.7
+   },
+   "optimal_range": {
+    "low": 4.6,
+    "high": 5.3
+   },
+   "status": "optimal",
+   "interpretation": "Within 150's optimal range."
+  },
+  {
+   "result_id": "RES-0054",
+   "member_id": "MBR-002",
+   "document_id": "DOC-002-1",
+   "biomarker_name": "Fasting plasma glucose",
+   "category": "GLYCEMIC_CONTROL",
+   "value": 86,
+   "value_text": null,
+   "unit": "mg/dL",
+   "measured_at": "2026-08-14",
+   "reference_range": {
+    "low": 70,
+    "high": 100
+   },
+   "optimal_range": {
+    "low": 75,
+    "high": 90
+   },
+   "status": "optimal",
+   "interpretation": "Within 150's optimal range."
+  },
+  {
+   "result_id": "RES-0055",
+   "member_id": "MBR-002",
+   "document_id": "DOC-002-1",
+   "biomarker_name": "Fasting serum insulin",
+   "category": "GLYCEMIC_CONTROL",
+   "value": 6.2,
+   "value_text": null,
+   "unit": "µIU/mL",
+   "measured_at": "2026-08-14",
+   "reference_range": {
+    "low": 3,
+    "high": 25
+   },
+   "optimal_range": {
+    "low": 3,
+    "high": 8
+   },
+   "status": "optimal",
+   "interpretation": "Within 150's optimal range."
+  },
+  {
+   "result_id": "RES-0056",
+   "member_id": "MBR-002",
+   "document_id": "DOC-002-1",
+   "biomarker_name": "High-sensitivity CRP (hs-CRP)",
+   "category": "INFLAMMATORY",
+   "value": null,
+   "value_text": "<0.3",
+   "unit": "mg/L",
+   "measured_at": "2026-08-14",
+   "reference_range": {
+    "low": null,
+    "high": 1.0
+   },
+   "optimal_range": {
+    "low": null,
+    "high": 0.5
+   },
+   "status": "optimal",
+   "interpretation": "Within 150's optimal range."
+  },
+  {
+   "result_id": "RES-0057",
+   "member_id": "MBR-002",
+   "document_id": "DOC-002-1",
+   "biomarker_name": "Vitamin D, total 25-OH",
+   "category": "VITAMINS_MINERALS",
+   "value": 14,
+   "value_text": null,
+   "unit": "ng/mL",
+   "measured_at": "2026-08-14",
+   "reference_range": {
+    "low": 30,
+    "high": 100
+   },
+   "optimal_range": {
+    "low": 40,
+    "high": 60
+   },
+   "status": "below_reference",
+   "interpretation": "Below the reference range; flagged for physician review."
+  },
+  {
+   "result_id": "RES-0058",
+   "member_id": "MBR-002",
+   "document_id": "DOC-002-1",
+   "biomarker_name": "Vitamin B12",
+   "category": "VITAMINS_MINERALS",
+   "value": 190,
+   "value_text": null,
+   "unit": "pg/mL",
+   "measured_at": "2026-08-14",
+   "reference_range": {
+    "low": 211,
+    "high": 911
+   },
+   "optimal_range": {
+    "low": 500,
+    "high": 900
+   },
+   "status": "below_reference",
+   "interpretation": "Below the reference range; flagged for physician review."
+  },
+  {
+   "result_id": "RES-0059",
+   "member_id": "MBR-002",
+   "document_id": "DOC-002-1",
+   "biomarker_name": "Ferritin",
+   "category": "IRON_HEMATOLOGY",
+   "value": 11,
+   "value_text": null,
+   "unit": "ng/mL",
+   "measured_at": "2026-08-14",
+   "reference_range": {
+    "low": 13,
+    "high": 150
+   },
+   "optimal_range": {
+    "low": 40,
+    "high": 120
+   },
+   "status": "below_reference",
+   "interpretation": "Below the reference range; flagged for physician review."
+  },
+  {
+   "result_id": "RES-0060",
+   "member_id": "MBR-002",
+   "document_id": "DOC-002-1",
+   "biomarker_name": "Magnesium",
+   "category": "VITAMINS_MINERALS",
+   "value": 1.8,
+   "value_text": null,
+   "unit": "mg/dL",
+   "measured_at": "2026-08-14",
+   "reference_range": {
+    "low": 1.7,
+    "high": 2.4
+   },
+   "optimal_range": {
+    "low": 2.0,
+    "high": 2.4
+   },
+   "status": "outside_optimal",
+   "interpretation": "Within the reference range but outside 150's optimal target; worth improving over time."
+  },
+  {
+   "result_id": "RES-0061",
+   "member_id": "MBR-002",
+   "document_id": "DOC-002-1",
+   "biomarker_name": "Omega-3 Index (DHA + EPA)",
+   "category": "CARDIOVASCULAR",
+   "value": 5.1,
+   "value_text": null,
+   "unit": "'%",
+   "measured_at": "2026-08-14",
+   "reference_range": {
+    "low": 4,
+    "high": 12
+   },
+   "optimal_range": {
+    "low": 8,
+    "high": 12
+   },
+   "status": "outside_optimal",
+   "interpretation": "Within the reference range but outside 150's optimal target; worth improving over time."
+  },
+  {
+   "result_id": "RES-0062",
+   "member_id": "MBR-002",
+   "document_id": "DOC-002-1",
+   "biomarker_name": "TSH",
+   "category": "HORMONAL",
+   "value": 4.9,
+   "value_text": null,
+   "unit": "µIU/mL",
+   "measured_at": "2026-08-14",
+   "reference_range": {
+    "low": 0.55,
+    "high": 4.78
+   },
+   "optimal_range": {
+    "low": 1.0,
+    "high": 2.5
+   },
+   "status": "above_reference",
+   "interpretation": "Above the reference range; flagged for physician review."
+  },
+  {
+   "result_id": "RES-0063",
+   "member_id": "MBR-002",
+   "document_id": "DOC-002-1",
+   "biomarker_name": "Cortisol",
+   "category": "HORMONAL",
+   "value": 16.8,
+   "value_text": null,
+   "unit": "µg/dL",
+   "measured_at": "2026-08-14",
+   "reference_range": {
+    "low": 6.2,
+    "high": 19.4
+   },
+   "optimal_range": {
+    "low": null,
+    "high": null
+   },
+   "status": "optimal",
+   "interpretation": "Within 150's optimal range."
+  },
+  {
+   "result_id": "RES-0064",
+   "member_id": "MBR-002",
+   "document_id": "DOC-002-1",
+   "biomarker_name": "ALT / SGPT",
+   "category": "HEPATOBILIARY",
+   "value": 18,
+   "value_text": null,
+   "unit": "U/L",
+   "measured_at": "2026-08-14",
+   "reference_range": {
+    "low": 3,
+    "high": 50
+   },
+   "optimal_range": {
+    "low": null,
+    "high": 30
+   },
+   "status": "optimal",
+   "interpretation": "Within 150's optimal range."
+  },
+  {
+   "result_id": "RES-0065",
+   "member_id": "MBR-002",
+   "document_id": "DOC-002-1",
+   "biomarker_name": "Gamma-glutamyl transferase (GGT)",
+   "category": "HEPATOBILIARY",
+   "value": 14,
+   "value_text": null,
+   "unit": "U/L",
+   "measured_at": "2026-08-14",
+   "reference_range": {
+    "low": 5,
+    "high": 55
+   },
+   "optimal_range": {
+    "low": null,
+    "high": 30
+   },
+   "status": "optimal",
+   "interpretation": "Within 150's optimal range."
+  },
+  {
+   "result_id": "RES-0066",
+   "member_id": "MBR-002",
+   "document_id": "DOC-002-1",
+   "biomarker_name": "eGFR by MDRD formula",
+   "category": "KIDNEY_FUNCTION",
+   "value": 104,
+   "value_text": null,
+   "unit": "mL/min/1.73 m²",
+   "measured_at": "2026-08-14",
+   "reference_range": {
+    "low": 90,
+    "high": null
+   },
+   "optimal_range": {
+    "low": 90,
+    "high": null
+   },
+   "status": "optimal",
+   "interpretation": "Within 150's optimal range."
+  },
+  {
+   "result_id": "RES-0067",
+   "member_id": "MBR-002",
+   "document_id": "DOC-002-1",
+   "biomarker_name": "Serum creatinine",
+   "category": "KIDNEY_FUNCTION",
+   "value": 0.71,
+   "value_text": null,
+   "unit": "mg/dL",
+   "measured_at": "2026-08-14",
+   "reference_range": {
+    "low": 0.5,
+    "high": 1.1
+   },
+   "optimal_range": {
+    "low": 0.6,
+    "high": 0.9
+   },
+   "status": "optimal",
+   "interpretation": "Within 150's optimal range."
+  },
+  {
+   "result_id": "RES-0068",
+   "member_id": "MBR-002",
+   "document_id": "DOC-002-1",
+   "biomarker_name": "Uric acid",
+   "category": "KIDNEY_FUNCTION",
+   "value": 4.2,
+   "value_text": null,
+   "unit": "mg/dL",
+   "measured_at": "2026-08-14",
+   "reference_range": {
+    "low": 2.6,
+    "high": 6.0
+   },
+   "optimal_range": {
+    "low": null,
+    "high": 5.0
+   },
+   "status": "optimal",
+   "interpretation": "Within 150's optimal range."
+  },
+  {
+   "result_id": "RES-0069",
+   "member_id": "MBR-002",
+   "document_id": "DOC-002-2",
+   "biomarker_name": "Vitamin D, total 25-OH",
+   "category": "VITAMINS_MINERALS",
+   "value": 21,
+   "value_text": null,
+   "unit": "ng/mL",
+   "measured_at": "2026-11-18",
+   "reference_range": {
+    "low": 30,
+    "high": 100
+   },
+   "optimal_range": {
+    "low": 40,
+    "high": 60
+   },
+   "status": "below_reference",
+   "interpretation": "Vitamin D deficiency, improving on supplementation but still below the reference range."
+  },
+  {
+   "result_id": "RES-0070",
+   "member_id": "MBR-002",
+   "document_id": "DOC-002-2",
+   "biomarker_name": "Vitamin B12",
+   "category": "VITAMINS_MINERALS",
+   "value": 260,
+   "value_text": null,
+   "unit": "pg/mL",
+   "measured_at": "2026-11-18",
+   "reference_range": {
+    "low": 211,
+    "high": 911
+   },
+   "optimal_range": {
+    "low": 500,
+    "high": 900
+   },
+   "status": "outside_optimal",
+   "interpretation": "Within the reference range but outside 150's optimal target; worth improving over time."
+  },
+  {
+   "result_id": "RES-0071",
+   "member_id": "MBR-002",
+   "document_id": "DOC-002-2",
+   "biomarker_name": "Ferritin",
+   "category": "IRON_HEMATOLOGY",
+   "value": 18,
+   "value_text": null,
+   "unit": "ng/mL",
+   "measured_at": "2026-11-18",
+   "reference_range": {
+    "low": 13,
+    "high": 150
+   },
+   "optimal_range": {
+    "low": 40,
+    "high": 120
+   },
+   "status": "outside_optimal",
+   "interpretation": "Low iron stores; consistent with the member's reported fatigue. Rising since the baseline panel."
+  },
+  {
+   "result_id": "RES-0072",
+   "member_id": "MBR-002",
+   "document_id": "DOC-002-2",
+   "biomarker_name": "Magnesium",
+   "category": "VITAMINS_MINERALS",
+   "value": 1.9,
+   "value_text": null,
+   "unit": "mg/dL",
+   "measured_at": "2026-11-18",
+   "reference_range": {
+    "low": 1.7,
+    "high": 2.4
+   },
+   "optimal_range": {
+    "low": 2.0,
+    "high": 2.4
+   },
+   "status": "outside_optimal",
+   "interpretation": "Within the reference range but outside 150's optimal target; worth improving over time."
+  },
+  {
+   "result_id": "RES-0073",
+   "member_id": "MBR-002",
+   "document_id": "DOC-002-2",
+   "biomarker_name": "TSH",
+   "category": "HORMONAL",
+   "value": 4.1,
+   "value_text": null,
+   "unit": "µIU/mL",
+   "measured_at": "2026-11-18",
+   "reference_range": {
+    "low": 0.55,
+    "high": 4.78
+   },
+   "optimal_range": {
+    "low": 1.0,
+    "high": 2.5
+   },
+   "status": "outside_optimal",
+   "interpretation": "Within the reference range but outside 150's optimal target; worth improving over time."
+  },
+  {
+   "result_id": "RES-0074",
+   "member_id": "MBR-003",
+   "document_id": "DOC-003-1",
+   "biomarker_name": "Apolipoprotein B",
+   "category": "CARDIOVASCULAR",
+   "value": 112,
+   "value_text": null,
+   "unit": "mg/dL",
+   "measured_at": "2026-07-31",
+   "reference_range": {
+    "low": 60,
+    "high": 140
+   },
+   "optimal_range": {
+    "low": null,
+    "high": 80
+   },
+   "status": "outside_optimal",
+   "interpretation": "Within the reference range but outside 150's optimal target; worth improving over time."
+  },
+  {
+   "result_id": "RES-0075",
+   "member_id": "MBR-003",
+   "document_id": "DOC-003-1",
+   "biomarker_name": "LDL cholesterol",
+   "category": "CARDIOVASCULAR",
+   "value": 124,
+   "value_text": null,
+   "unit": "mg/dL",
+   "measured_at": "2026-07-31",
+   "reference_range": {
+    "low": null,
+    "high": 100
+   },
+   "optimal_range": {
+    "low": null,
+    "high": 70
+   },
+   "status": "above_reference",
+   "interpretation": "Above the reference range; flagged for physician review."
+  },
+  {
+   "result_id": "RES-0076",
+   "member_id": "MBR-003",
+   "document_id": "DOC-003-1",
+   "biomarker_name": "HDL cholesterol",
+   "category": "CARDIOVASCULAR",
+   "value": 38,
+   "value_text": null,
+   "unit": "mg/dL",
+   "measured_at": "2026-07-31",
+   "reference_range": {
+    "low": 40,
+    "high": null
+   },
+   "optimal_range": {
+    "low": 50,
+    "high": null
+   },
+   "status": "below_reference",
+   "interpretation": "Below the reference range; flagged for physician review."
+  },
+  {
+   "result_id": "RES-0077",
+   "member_id": "MBR-003",
+   "document_id": "DOC-003-1",
+   "biomarker_name": "Triglycerides",
+   "category": "CARDIOVASCULAR",
+   "value": 210,
+   "value_text": null,
+   "unit": "mg/dL",
+   "measured_at": "2026-07-31",
+   "reference_range": {
+    "low": null,
+    "high": 150
+   },
+   "optimal_range": {
+    "low": null,
+    "high": 100
+   },
+   "status": "above_reference",
+   "interpretation": "Above the reference range; flagged for physician review."
+  },
+  {
+   "result_id": "RES-0078",
+   "member_id": "MBR-003",
+   "document_id": "DOC-003-1",
+   "biomarker_name": "Lipoprotein(a) [Lp(a)]",
+   "category": "CARDIOVASCULAR",
+   "value": 18,
+   "value_text": null,
+   "unit": "mg/dL",
+   "measured_at": "2026-07-31",
+   "reference_range": {
+    "low": null,
+    "high": 30
+   },
+   "optimal_range": {
+    "low": null,
+    "high": 30
+   },
+   "status": "optimal",
+   "interpretation": "Within 150's optimal range."
+  },
+  {
+   "result_id": "RES-0079",
+   "member_id": "MBR-003",
+   "document_id": "DOC-003-1",
+   "biomarker_name": "Homocysteine",
+   "category": "CARDIOVASCULAR",
+   "value": 14.6,
+   "value_text": null,
+   "unit": "µmol/L",
+   "measured_at": "2026-07-31",
+   "reference_range": {
+    "low": 3.7,
+    "high": 13.9
+   },
+   "optimal_range": {
+    "low": 5,
+    "high": 9
+   },
+   "status": "above_reference",
+   "interpretation": "Above the reference range; flagged for physician review."
+  },
+  {
+   "result_id": "RES-0080",
+   "member_id": "MBR-003",
+   "document_id": "DOC-003-1",
+   "biomarker_name": "HbA1c (glycosylated hemoglobin)",
+   "category": "GLYCEMIC_CONTROL",
+   "value": 6.1,
+   "value_text": null,
+   "unit": "'%",
+   "measured_at": "2026-07-31",
+   "reference_range": {
+    "low": 4.2,
+    "high": 5.7
+   },
+   "optimal_range": {
+    "low": 4.6,
+    "high": 5.3
+   },
+   "status": "above_reference",
+   "interpretation": "Above the reference range; flagged for physician review."
+  },
+  {
+   "result_id": "RES-0081",
+   "member_id": "MBR-003",
+   "document_id": "DOC-003-1",
+   "biomarker_name": "Fasting plasma glucose",
+   "category": "GLYCEMIC_CONTROL",
+   "value": 112,
+   "value_text": null,
+   "unit": "mg/dL",
+   "measured_at": "2026-07-31",
+   "reference_range": {
+    "low": 70,
+    "high": 100
+   },
+   "optimal_range": {
+    "low": 75,
+    "high": 90
+   },
+   "status": "above_reference",
+   "interpretation": "Above the reference range; flagged for physician review."
+  },
+  {
+   "result_id": "RES-0082",
+   "member_id": "MBR-003",
+   "document_id": "DOC-003-1",
+   "biomarker_name": "Fasting serum insulin",
+   "category": "GLYCEMIC_CONTROL",
+   "value": 18,
+   "value_text": null,
+   "unit": "µIU/mL",
+   "measured_at": "2026-07-31",
+   "reference_range": {
+    "low": 3,
+    "high": 25
+   },
+   "optimal_range": {
+    "low": 3,
+    "high": 8
+   },
+   "status": "outside_optimal",
+   "interpretation": "Within the reference range but outside 150's optimal target; worth improving over time."
+  },
+  {
+   "result_id": "RES-0083",
+   "member_id": "MBR-003",
+   "document_id": "DOC-003-1",
+   "biomarker_name": "High-sensitivity CRP (hs-CRP)",
+   "category": "INFLAMMATORY",
+   "value": 2.6,
+   "value_text": null,
+   "unit": "mg/L",
+   "measured_at": "2026-07-31",
+   "reference_range": {
+    "low": null,
+    "high": 1.0
+   },
+   "optimal_range": {
+    "low": null,
+    "high": 0.5
+   },
+   "status": "above_reference",
+   "interpretation": "Above the reference range; flagged for physician review."
+  },
+  {
+   "result_id": "RES-0084",
+   "member_id": "MBR-003",
+   "document_id": "DOC-003-1",
+   "biomarker_name": "Vitamin D, total 25-OH",
+   "category": "VITAMINS_MINERALS",
+   "value": 27,
+   "value_text": null,
+   "unit": "ng/mL",
+   "measured_at": "2026-07-31",
+   "reference_range": {
+    "low": 30,
+    "high": 100
+   },
+   "optimal_range": {
+    "low": 40,
+    "high": 60
+   },
+   "status": "below_reference",
+   "interpretation": "Below the reference range; flagged for physician review."
+  },
+  {
+   "result_id": "RES-0085",
+   "member_id": "MBR-003",
+   "document_id": "DOC-003-1",
+   "biomarker_name": "Vitamin B12",
+   "category": "VITAMINS_MINERALS",
+   "value": 410,
+   "value_text": null,
+   "unit": "pg/mL",
+   "measured_at": "2026-07-31",
+   "reference_range": {
+    "low": 211,
+    "high": 911
+   },
+   "optimal_range": {
+    "low": 500,
+    "high": 900
+   },
+   "status": "outside_optimal",
+   "interpretation": "Within the reference range but outside 150's optimal target; worth improving over time."
+  },
+  {
+   "result_id": "RES-0086",
+   "member_id": "MBR-003",
+   "document_id": "DOC-003-1",
+   "biomarker_name": "Ferritin",
+   "category": "IRON_HEMATOLOGY",
+   "value": 240,
+   "value_text": null,
+   "unit": "ng/mL",
+   "measured_at": "2026-07-31",
+   "reference_range": {
+    "low": 30,
+    "high": 400
+   },
+   "optimal_range": {
+    "low": 50,
+    "high": 150
+   },
+   "status": "outside_optimal",
+   "interpretation": "Within the reference range but outside 150's optimal target; worth improving over time."
+  },
+  {
+   "result_id": "RES-0087",
+   "member_id": "MBR-003",
+   "document_id": "DOC-003-1",
+   "biomarker_name": "Magnesium",
+   "category": "VITAMINS_MINERALS",
+   "value": 1.9,
+   "value_text": null,
+   "unit": "mg/dL",
+   "measured_at": "2026-07-31",
+   "reference_range": {
+    "low": 1.7,
+    "high": 2.4
+   },
+   "optimal_range": {
+    "low": 2.0,
+    "high": 2.4
+   },
+   "status": "outside_optimal",
+   "interpretation": "Within the reference range but outside 150's optimal target; worth improving over time."
+  },
+  {
+   "result_id": "RES-0088",
+   "member_id": "MBR-003",
+   "document_id": "DOC-003-1",
+   "biomarker_name": "Omega-3 Index (DHA + EPA)",
+   "category": "CARDIOVASCULAR",
+   "value": 4.2,
+   "value_text": null,
+   "unit": "'%",
+   "measured_at": "2026-07-31",
+   "reference_range": {
+    "low": 4,
+    "high": 12
+   },
+   "optimal_range": {
+    "low": 8,
+    "high": 12
+   },
+   "status": "outside_optimal",
+   "interpretation": "Within the reference range but outside 150's optimal target; worth improving over time."
+  },
+  {
+   "result_id": "RES-0089",
+   "member_id": "MBR-003",
+   "document_id": "DOC-003-1",
+   "biomarker_name": "TSH",
+   "category": "HORMONAL",
+   "value": 2.8,
+   "value_text": null,
+   "unit": "µIU/mL",
+   "measured_at": "2026-07-31",
+   "reference_range": {
+    "low": 0.55,
+    "high": 4.78
+   },
+   "optimal_range": {
+    "low": 1.0,
+    "high": 2.5
+   },
+   "status": "outside_optimal",
+   "interpretation": "Within the reference range but outside 150's optimal target; worth improving over time."
+  },
+  {
+   "result_id": "RES-0090",
+   "member_id": "MBR-003",
+   "document_id": "DOC-003-1",
+   "biomarker_name": "Total testosterone",
+   "category": "HORMONAL",
+   "value": 338,
+   "value_text": null,
+   "unit": "ng/dL",
+   "measured_at": "2026-07-31",
+   "reference_range": {
+    "low": 264,
+    "high": 916
+   },
+   "optimal_range": {
+    "low": 500,
+    "high": 900
+   },
+   "status": "outside_optimal",
+   "interpretation": "Within the reference range but outside 150's optimal target; worth improving over time."
+  },
+  {
+   "result_id": "RES-0091",
+   "member_id": "MBR-003",
+   "document_id": "DOC-003-1",
+   "biomarker_name": "Cortisol",
+   "category": "HORMONAL",
+   "value": 19.1,
+   "value_text": null,
+   "unit": "µg/dL",
+   "measured_at": "2026-07-31",
+   "reference_range": {
+    "low": 6.2,
+    "high": 19.4
+   },
+   "optimal_range": {
+    "low": null,
+    "high": null
+   },
+   "status": "optimal",
+   "interpretation": "Within 150's optimal range."
+  },
+  {
+   "result_id": "RES-0092",
+   "member_id": "MBR-003",
+   "document_id": "DOC-003-1",
+   "biomarker_name": "ALT / SGPT",
+   "category": "HEPATOBILIARY",
+   "value": 58,
+   "value_text": null,
+   "unit": "U/L",
+   "measured_at": "2026-07-31",
+   "reference_range": {
+    "low": 3,
+    "high": 50
+   },
+   "optimal_range": {
+    "low": null,
+    "high": 30
+   },
+   "status": "above_reference",
+   "interpretation": "Above the reference range; flagged for physician review."
+  },
+  {
+   "result_id": "RES-0093",
+   "member_id": "MBR-003",
+   "document_id": "DOC-003-1",
+   "biomarker_name": "Gamma-glutamyl transferase (GGT)",
+   "category": "HEPATOBILIARY",
+   "value": 61,
+   "value_text": null,
+   "unit": "U/L",
+   "measured_at": "2026-07-31",
+   "reference_range": {
+    "low": 5,
+    "high": 55
+   },
+   "optimal_range": {
+    "low": null,
+    "high": 30
+   },
+   "status": "above_reference",
+   "interpretation": "Above the reference range; flagged for physician review."
+  },
+  {
+   "result_id": "RES-0094",
+   "member_id": "MBR-003",
+   "document_id": "DOC-003-1",
+   "biomarker_name": "eGFR by MDRD formula",
+   "category": "KIDNEY_FUNCTION",
+   "value": 84,
+   "value_text": null,
+   "unit": "mL/min/1.73 m²",
+   "measured_at": "2026-07-31",
+   "reference_range": {
+    "low": 90,
+    "high": null
+   },
+   "optimal_range": {
+    "low": 90,
+    "high": null
+   },
+   "status": "below_reference",
+   "interpretation": "Below the reference range; flagged for physician review."
+  },
+  {
+   "result_id": "RES-0095",
+   "member_id": "MBR-003",
+   "document_id": "DOC-003-1",
+   "biomarker_name": "Serum creatinine",
+   "category": "KIDNEY_FUNCTION",
+   "value": 1.12,
+   "value_text": null,
+   "unit": "mg/dL",
+   "measured_at": "2026-07-31",
+   "reference_range": {
+    "low": 0.7,
+    "high": 1.3
+   },
+   "optimal_range": {
+    "low": 0.8,
+    "high": 1.1
+   },
+   "status": "outside_optimal",
+   "interpretation": "Within the reference range but outside 150's optimal target; worth improving over time."
+  },
+  {
+   "result_id": "RES-0096",
+   "member_id": "MBR-003",
+   "document_id": "DOC-003-1",
+   "biomarker_name": "Uric acid",
+   "category": "KIDNEY_FUNCTION",
+   "value": 7.8,
+   "value_text": null,
+   "unit": "mg/dL",
+   "measured_at": "2026-07-31",
+   "reference_range": {
+    "low": 3.5,
+    "high": 7.2
+   },
+   "optimal_range": {
+    "low": null,
+    "high": 5.5
+   },
+   "status": "above_reference",
+   "interpretation": "Above the reference range; flagged for physician review."
+  },
+  {
+   "result_id": "RES-0097",
+   "member_id": "MBR-003",
+   "document_id": "DOC-003-2",
+   "biomarker_name": "Apolipoprotein B",
+   "category": "CARDIOVASCULAR",
+   "value": 116,
+   "value_text": null,
+   "unit": "mg/dL",
+   "measured_at": "2026-11-06",
+   "reference_range": {
+    "low": 60,
+    "high": 140
+   },
+   "optimal_range": {
+    "low": null,
+    "high": 80
+   },
+   "status": "outside_optimal",
+   "interpretation": "Within the reference range but outside 150's optimal target; worth improving over time."
+  },
+  {
+   "result_id": "RES-0098",
+   "member_id": "MBR-003",
+   "document_id": "DOC-003-2",
+   "biomarker_name": "LDL cholesterol",
+   "category": "CARDIOVASCULAR",
+   "value": 128,
+   "value_text": null,
+   "unit": "mg/dL",
+   "measured_at": "2026-11-06",
+   "reference_range": {
+    "low": null,
+    "high": 100
+   },
+   "optimal_range": {
+    "low": null,
+    "high": 70
+   },
+   "status": "above_reference",
+   "interpretation": "Above the reference range; flagged for physician review."
+  },
+  {
+   "result_id": "RES-0099",
+   "member_id": "MBR-003",
+   "document_id": "DOC-003-2",
+   "biomarker_name": "HDL cholesterol",
+   "category": "CARDIOVASCULAR",
+   "value": 37,
+   "value_text": null,
+   "unit": "mg/dL",
+   "measured_at": "2026-11-06",
+   "reference_range": {
+    "low": 40,
+    "high": null
+   },
+   "optimal_range": {
+    "low": 50,
+    "high": null
+   },
+   "status": "below_reference",
+   "interpretation": "Below the reference range; flagged for physician review."
+  },
+  {
+   "result_id": "RES-0100",
+   "member_id": "MBR-003",
+   "document_id": "DOC-003-2",
+   "biomarker_name": "Triglycerides",
+   "category": "CARDIOVASCULAR",
+   "value": 235,
+   "value_text": null,
+   "unit": "mg/dL",
+   "measured_at": "2026-11-06",
+   "reference_range": {
+    "low": null,
+    "high": 150
+   },
+   "optimal_range": {
+    "low": null,
+    "high": 100
+   },
+   "status": "above_reference",
+   "interpretation": "Above the reference range; flagged for physician review."
+  },
+  {
+   "result_id": "RES-0101",
+   "member_id": "MBR-003",
+   "document_id": "DOC-003-2",
+   "biomarker_name": "Homocysteine",
+   "category": "CARDIOVASCULAR",
+   "value": 15.2,
+   "value_text": null,
+   "unit": "µmol/L",
+   "measured_at": "2026-11-06",
+   "reference_range": {
+    "low": 3.7,
+    "high": 13.9
+   },
+   "optimal_range": {
+    "low": 5,
+    "high": 9
+   },
+   "status": "above_reference",
+   "interpretation": "Above the reference range; flagged for physician review."
+  },
+  {
+   "result_id": "RES-0102",
+   "member_id": "MBR-003",
+   "document_id": "DOC-003-2",
+   "biomarker_name": "HbA1c (glycosylated hemoglobin)",
+   "category": "GLYCEMIC_CONTROL",
+   "value": 6.3,
+   "value_text": null,
+   "unit": "'%",
+   "measured_at": "2026-11-06",
+   "reference_range": {
+    "low": 4.2,
+    "high": 5.7
+   },
+   "optimal_range": {
+    "low": 4.6,
+    "high": 5.3
+   },
+   "status": "above_reference",
+   "interpretation": "In the prediabetes range and rising since the baseline panel."
+  },
+  {
+   "result_id": "RES-0103",
+   "member_id": "MBR-003",
+   "document_id": "DOC-003-2",
+   "biomarker_name": "Fasting plasma glucose",
+   "category": "GLYCEMIC_CONTROL",
+   "value": 118,
+   "value_text": null,
+   "unit": "mg/dL",
+   "measured_at": "2026-11-06",
+   "reference_range": {
+    "low": 70,
+    "high": 100
+   },
+   "optimal_range": {
+    "low": 75,
+    "high": 90
+   },
+   "status": "above_reference",
+   "interpretation": "Above the reference range; flagged for physician review."
+  },
+  {
+   "result_id": "RES-0104",
+   "member_id": "MBR-003",
+   "document_id": "DOC-003-2",
+   "biomarker_name": "Fasting serum insulin",
+   "category": "GLYCEMIC_CONTROL",
+   "value": 21,
+   "value_text": null,
+   "unit": "µIU/mL",
+   "measured_at": "2026-11-06",
+   "reference_range": {
+    "low": 3,
+    "high": 25
+   },
+   "optimal_range": {
+    "low": 3,
+    "high": 8
+   },
+   "status": "outside_optimal",
+   "interpretation": "Within the reference range but outside 150's optimal target; worth improving over time."
+  },
+  {
+   "result_id": "RES-0105",
+   "member_id": "MBR-003",
+   "document_id": "DOC-003-2",
+   "biomarker_name": "High-sensitivity CRP (hs-CRP)",
+   "category": "INFLAMMATORY",
+   "value": 3.1,
+   "value_text": null,
+   "unit": "mg/L",
+   "measured_at": "2026-11-06",
+   "reference_range": {
+    "low": null,
+    "high": 1.0
+   },
+   "optimal_range": {
+    "low": null,
+    "high": 0.5
+   },
+   "status": "above_reference",
+   "interpretation": "Above the reference range; flagged for physician review."
+  },
+  {
+   "result_id": "RES-0106",
+   "member_id": "MBR-003",
+   "document_id": "DOC-003-2",
+   "biomarker_name": "Vitamin D, total 25-OH",
+   "category": "VITAMINS_MINERALS",
+   "value": 31,
+   "value_text": null,
+   "unit": "ng/mL",
+   "measured_at": "2026-11-06",
+   "reference_range": {
+    "low": 30,
+    "high": 100
+   },
+   "optimal_range": {
+    "low": 40,
+    "high": 60
+   },
+   "status": "outside_optimal",
+   "interpretation": "Within the reference range but outside 150's optimal target; worth improving over time."
+  },
+  {
+   "result_id": "RES-0107",
+   "member_id": "MBR-003",
+   "document_id": "DOC-003-2",
+   "biomarker_name": "Vitamin B12",
+   "category": "VITAMINS_MINERALS",
+   "value": 395,
+   "value_text": null,
+   "unit": "pg/mL",
+   "measured_at": "2026-11-06",
+   "reference_range": {
+    "low": 211,
+    "high": 911
+   },
+   "optimal_range": {
+    "low": 500,
+    "high": 900
+   },
+   "status": "outside_optimal",
+   "interpretation": "Within the reference range but outside 150's optimal target; worth improving over time."
+  },
+  {
+   "result_id": "RES-0108",
+   "member_id": "MBR-003",
+   "document_id": "DOC-003-2",
+   "biomarker_name": "Ferritin",
+   "category": "IRON_HEMATOLOGY",
+   "value": 252,
+   "value_text": null,
+   "unit": "ng/mL",
+   "measured_at": "2026-11-06",
+   "reference_range": {
+    "low": 30,
+    "high": 400
+   },
+   "optimal_range": {
+    "low": 50,
+    "high": 150
+   },
+   "status": "outside_optimal",
+   "interpretation": "Within the reference range but outside 150's optimal target; worth improving over time."
+  },
+  {
+   "result_id": "RES-0109",
+   "member_id": "MBR-003",
+   "document_id": "DOC-003-2",
+   "biomarker_name": "Magnesium",
+   "category": "VITAMINS_MINERALS",
+   "value": 1.9,
+   "value_text": null,
+   "unit": "mg/dL",
+   "measured_at": "2026-11-06",
+   "reference_range": {
+    "low": 1.7,
+    "high": 2.4
+   },
+   "optimal_range": {
+    "low": 2.0,
+    "high": 2.4
+   },
+   "status": "outside_optimal",
+   "interpretation": "Within the reference range but outside 150's optimal target; worth improving over time."
+  },
+  {
+   "result_id": "RES-0110",
+   "member_id": "MBR-003",
+   "document_id": "DOC-003-2",
+   "biomarker_name": "Omega-3 Index (DHA + EPA)",
+   "category": "CARDIOVASCULAR",
+   "value": 4.8,
+   "value_text": null,
+   "unit": "'%",
+   "measured_at": "2026-11-06",
+   "reference_range": {
+    "low": 4,
+    "high": 12
+   },
+   "optimal_range": {
+    "low": 8,
+    "high": 12
+   },
+   "status": "outside_optimal",
+   "interpretation": "Within the reference range but outside 150's optimal target; worth improving over time."
+  },
+  {
+   "result_id": "RES-0111",
+   "member_id": "MBR-003",
+   "document_id": "DOC-003-2",
+   "biomarker_name": "TSH",
+   "category": "HORMONAL",
+   "value": 2.6,
+   "value_text": null,
+   "unit": "µIU/mL",
+   "measured_at": "2026-11-06",
+   "reference_range": {
+    "low": 0.55,
+    "high": 4.78
+   },
+   "optimal_range": {
+    "low": 1.0,
+    "high": 2.5
+   },
+   "status": "outside_optimal",
+   "interpretation": "Within the reference range but outside 150's optimal target; worth improving over time."
+  },
+  {
+   "result_id": "RES-0112",
+   "member_id": "MBR-003",
+   "document_id": "DOC-003-2",
+   "biomarker_name": "Total testosterone",
+   "category": "HORMONAL",
+   "value": 321,
+   "value_text": null,
+   "unit": "ng/dL",
+   "measured_at": "2026-11-06",
+   "reference_range": {
+    "low": 264,
+    "high": 916
+   },
+   "optimal_range": {
+    "low": 500,
+    "high": 900
+   },
+   "status": "outside_optimal",
+   "interpretation": "Within the reference range but outside 150's optimal target; worth improving over time."
+  },
+  {
+   "result_id": "RES-0113",
+   "member_id": "MBR-003",
+   "document_id": "DOC-003-2",
+   "biomarker_name": "Cortisol",
+   "category": "HORMONAL",
+   "value": 21.4,
+   "value_text": null,
+   "unit": "µg/dL",
+   "measured_at": "2026-11-06",
+   "reference_range": {
+    "low": 6.2,
+    "high": 19.4
+   },
+   "optimal_range": {
+    "low": null,
+    "high": null
+   },
+   "status": "above_reference",
+   "interpretation": "Above the reference range; flagged for physician review."
+  },
+  {
+   "result_id": "RES-0114",
+   "member_id": "MBR-003",
+   "document_id": "DOC-003-2",
+   "biomarker_name": "ALT / SGPT",
+   "category": "HEPATOBILIARY",
+   "value": 62,
+   "value_text": null,
+   "unit": "U/L",
+   "measured_at": "2026-11-06",
+   "reference_range": {
+    "low": 3,
+    "high": 50
+   },
+   "optimal_range": {
+    "low": null,
+    "high": 30
+   },
+   "status": "above_reference",
+   "interpretation": "Above the reference range; flagged for physician review."
+  },
+  {
+   "result_id": "RES-0115",
+   "member_id": "MBR-003",
+   "document_id": "DOC-003-2",
+   "biomarker_name": "Gamma-glutamyl transferase (GGT)",
+   "category": "HEPATOBILIARY",
+   "value": 70,
+   "value_text": null,
+   "unit": "U/L",
+   "measured_at": "2026-11-06",
+   "reference_range": {
+    "low": 5,
+    "high": 55
+   },
+   "optimal_range": {
+    "low": null,
+    "high": 30
+   },
+   "status": "above_reference",
+   "interpretation": "Above the reference range together with ALT, suggesting liver stress; physician to review."
+  },
+  {
+   "result_id": "RES-0116",
+   "member_id": "MBR-003",
+   "document_id": "DOC-003-2",
+   "biomarker_name": "eGFR by MDRD formula",
+   "category": "KIDNEY_FUNCTION",
+   "value": 79,
+   "value_text": null,
+   "unit": "mL/min/1.73 m²",
+   "measured_at": "2026-11-06",
+   "reference_range": {
+    "low": 90,
+    "high": null
+   },
+   "optimal_range": {
+    "low": 90,
+    "high": null
+   },
+   "status": "below_reference",
+   "interpretation": "Mildly reduced kidney filtration, lower than the baseline panel; physician to review."
+  },
+  {
+   "result_id": "RES-0117",
+   "member_id": "MBR-003",
+   "document_id": "DOC-003-2",
+   "biomarker_name": "Serum creatinine",
+   "category": "KIDNEY_FUNCTION",
+   "value": 1.21,
+   "value_text": null,
+   "unit": "mg/dL",
+   "measured_at": "2026-11-06",
+   "reference_range": {
+    "low": 0.7,
+    "high": 1.3
+   },
+   "optimal_range": {
+    "low": 0.8,
+    "high": 1.1
+   },
+   "status": "outside_optimal",
+   "interpretation": "Within the reference range but outside 150's optimal target; worth improving over time."
+  },
+  {
+   "result_id": "RES-0118",
+   "member_id": "MBR-003",
+   "document_id": "DOC-003-2",
+   "biomarker_name": "Uric acid",
+   "category": "KIDNEY_FUNCTION",
+   "value": 8.3,
+   "value_text": null,
+   "unit": "mg/dL",
+   "measured_at": "2026-11-06",
+   "reference_range": {
+    "low": 3.5,
+    "high": 7.2
+   },
+   "optimal_range": {
+    "low": null,
+    "high": 5.5
+   },
+   "status": "above_reference",
+   "interpretation": "Above the reference range and rising; often seen alongside high triglycerides and insulin resistance."
+  },
+  {
+   "result_id": "RES-0119",
+   "member_id": "MBR-004",
+   "document_id": "DOC-004-1",
+   "biomarker_name": "Apolipoprotein B",
+   "category": "CARDIOVASCULAR",
+   "value": 68,
+   "value_text": null,
+   "unit": "mg/dL",
+   "measured_at": "2026-09-03",
+   "reference_range": {
+    "low": 60,
+    "high": 140
+   },
+   "optimal_range": {
+    "low": null,
+    "high": 80
+   },
+   "status": "optimal",
+   "interpretation": "Within 150's optimal range."
+  },
+  {
+   "result_id": "RES-0120",
+   "member_id": "MBR-004",
+   "document_id": "DOC-004-1",
+   "biomarker_name": "LDL cholesterol",
+   "category": "CARDIOVASCULAR",
+   "value": 82,
+   "value_text": null,
+   "unit": "mg/dL",
+   "measured_at": "2026-09-03",
+   "reference_range": {
+    "low": null,
+    "high": 100
+   },
+   "optimal_range": {
+    "low": null,
+    "high": 70
+   },
+   "status": "outside_optimal",
+   "interpretation": "Within the reference range but outside 150's optimal target; worth improving over time."
+  },
+  {
+   "result_id": "RES-0121",
+   "member_id": "MBR-004",
+   "document_id": "DOC-004-1",
+   "biomarker_name": "HDL cholesterol",
+   "category": "CARDIOVASCULAR",
+   "value": 66,
+   "value_text": null,
+   "unit": "mg/dL",
+   "measured_at": "2026-09-03",
+   "reference_range": {
+    "low": 40,
+    "high": null
+   },
+   "optimal_range": {
+    "low": 50,
+    "high": null
+   },
+   "status": "optimal",
+   "interpretation": "Within 150's optimal range."
+  },
+  {
+   "result_id": "RES-0122",
+   "member_id": "MBR-004",
+   "document_id": "DOC-004-1",
+   "biomarker_name": "Triglycerides",
+   "category": "CARDIOVASCULAR",
+   "value": 72,
+   "value_text": null,
+   "unit": "mg/dL",
+   "measured_at": "2026-09-03",
+   "reference_range": {
+    "low": null,
+    "high": 150
+   },
+   "optimal_range": {
+    "low": null,
+    "high": 100
+   },
+   "status": "optimal",
+   "interpretation": "Within 150's optimal range."
+  },
+  {
+   "result_id": "RES-0123",
+   "member_id": "MBR-004",
+   "document_id": "DOC-004-1",
+   "biomarker_name": "HbA1c (glycosylated hemoglobin)",
+   "category": "GLYCEMIC_CONTROL",
+   "value": 5.0,
+   "value_text": null,
+   "unit": "'%",
+   "measured_at": "2026-09-03",
+   "reference_range": {
+    "low": 4.2,
+    "high": 5.7
+   },
+   "optimal_range": {
+    "low": 4.6,
+    "high": 5.3
+   },
+   "status": "optimal",
+   "interpretation": "Within 150's optimal range."
+  },
+  {
+   "result_id": "RES-0124",
+   "member_id": "MBR-004",
+   "document_id": "DOC-004-1",
+   "biomarker_name": "Fasting plasma glucose",
+   "category": "GLYCEMIC_CONTROL",
+   "value": 84,
+   "value_text": null,
+   "unit": "mg/dL",
+   "measured_at": "2026-09-03",
+   "reference_range": {
+    "low": 70,
+    "high": 100
+   },
+   "optimal_range": {
+    "low": 75,
+    "high": 90
+   },
+   "status": "optimal",
+   "interpretation": "Within 150's optimal range."
+  },
+  {
+   "result_id": "RES-0125",
+   "member_id": "MBR-004",
+   "document_id": "DOC-004-1",
+   "biomarker_name": "Fasting serum insulin",
+   "category": "GLYCEMIC_CONTROL",
+   "value": 4.8,
+   "value_text": null,
+   "unit": "µIU/mL",
+   "measured_at": "2026-09-03",
+   "reference_range": {
+    "low": 3,
+    "high": 25
+   },
+   "optimal_range": {
+    "low": 3,
+    "high": 8
+   },
+   "status": "optimal",
+   "interpretation": "Within 150's optimal range."
+  },
+  {
+   "result_id": "RES-0126",
+   "member_id": "MBR-004",
+   "document_id": "DOC-004-1",
+   "biomarker_name": "Vitamin D, total 25-OH",
+   "category": "VITAMINS_MINERALS",
+   "value": 41,
+   "value_text": null,
+   "unit": "ng/mL",
+   "measured_at": "2026-09-03",
+   "reference_range": {
+    "low": 30,
+    "high": 100
+   },
+   "optimal_range": {
+    "low": 40,
+    "high": 60
+   },
+   "status": "optimal",
+   "interpretation": "Within 150's optimal range."
+  },
+  {
+   "result_id": "RES-0127",
+   "member_id": "MBR-004",
+   "document_id": "DOC-004-1",
+   "biomarker_name": "Vitamin B12",
+   "category": "VITAMINS_MINERALS",
+   "value": 620,
+   "value_text": null,
+   "unit": "pg/mL",
+   "measured_at": "2026-09-03",
+   "reference_range": {
+    "low": 211,
+    "high": 911
+   },
+   "optimal_range": {
+    "low": 500,
+    "high": 900
+   },
+   "status": "optimal",
+   "interpretation": "Within 150's optimal range."
+  },
+  {
+   "result_id": "RES-0128",
+   "member_id": "MBR-004",
+   "document_id": "DOC-004-1",
+   "biomarker_name": "Ferritin",
+   "category": "IRON_HEMATOLOGY",
+   "value": 38,
+   "value_text": null,
+   "unit": "ng/mL",
+   "measured_at": "2026-09-03",
+   "reference_range": {
+    "low": 13,
+    "high": 150
+   },
+   "optimal_range": {
+    "low": 40,
+    "high": 120
+   },
+   "status": "outside_optimal",
+   "interpretation": "Within the reference range but outside 150's optimal target; worth improving over time."
+  },
+  {
+   "result_id": "RES-0129",
+   "member_id": "MBR-004",
+   "document_id": "DOC-004-1",
+   "biomarker_name": "Magnesium",
+   "category": "VITAMINS_MINERALS",
+   "value": 2.2,
+   "value_text": null,
+   "unit": "mg/dL",
+   "measured_at": "2026-09-03",
+   "reference_range": {
+    "low": 1.7,
+    "high": 2.4
+   },
+   "optimal_range": {
+    "low": 2.0,
+    "high": 2.4
+   },
+   "status": "optimal",
+   "interpretation": "Within 150's optimal range."
+  },
+  {
+   "result_id": "RES-0130",
+   "member_id": "MBR-004",
+   "document_id": "DOC-004-1",
+   "biomarker_name": "Omega-3 Index (DHA + EPA)",
+   "category": "CARDIOVASCULAR",
+   "value": 5.2,
+   "value_text": null,
+   "unit": "'%",
+   "measured_at": "2026-09-03",
+   "reference_range": {
+    "low": 4,
+    "high": 12
+   },
+   "optimal_range": {
+    "low": 8,
+    "high": 12
+   },
+   "status": "outside_optimal",
+   "interpretation": "Within the reference range but outside 150's optimal target; worth improving over time."
+  },
+  {
+   "result_id": "RES-0131",
+   "member_id": "MBR-004",
+   "document_id": "DOC-004-1",
+   "biomarker_name": "TSH",
+   "category": "HORMONAL",
+   "value": 1.6,
+   "value_text": null,
+   "unit": "µIU/mL",
+   "measured_at": "2026-09-03",
+   "reference_range": {
+    "low": 0.55,
+    "high": 4.78
+   },
+   "optimal_range": {
+    "low": 1.0,
+    "high": 2.5
+   },
+   "status": "optimal",
+   "interpretation": "Within 150's optimal range."
+  },
+  {
+   "result_id": "RES-0132",
+   "member_id": "MBR-004",
+   "document_id": "DOC-004-1",
+   "biomarker_name": "Cortisol",
+   "category": "HORMONAL",
+   "value": 12.4,
+   "value_text": null,
+   "unit": "µg/dL",
+   "measured_at": "2026-09-03",
+   "reference_range": {
+    "low": 6.2,
+    "high": 19.4
+   },
+   "optimal_range": {
+    "low": null,
+    "high": null
+   },
+   "status": "optimal",
+   "interpretation": "Within 150's optimal range."
+  },
+  {
+   "result_id": "RES-0133",
+   "member_id": "MBR-004",
+   "document_id": "DOC-004-1",
+   "biomarker_name": "ALT / SGPT",
+   "category": "HEPATOBILIARY",
+   "value": 15,
+   "value_text": null,
+   "unit": "U/L",
+   "measured_at": "2026-09-03",
+   "reference_range": {
+    "low": 3,
+    "high": 50
+   },
+   "optimal_range": {
+    "low": null,
+    "high": 30
+   },
+   "status": "optimal",
+   "interpretation": "Within 150's optimal range."
+  },
+  {
+   "result_id": "RES-0134",
+   "member_id": "MBR-004",
+   "document_id": "DOC-004-1",
+   "biomarker_name": "Gamma-glutamyl transferase (GGT)",
+   "category": "HEPATOBILIARY",
+   "value": 12,
+   "value_text": null,
+   "unit": "U/L",
+   "measured_at": "2026-09-03",
+   "reference_range": {
+    "low": 5,
+    "high": 55
+   },
+   "optimal_range": {
+    "low": null,
+    "high": 30
+   },
+   "status": "optimal",
+   "interpretation": "Within 150's optimal range."
+  },
+  {
+   "result_id": "RES-0135",
+   "member_id": "MBR-005",
+   "document_id": "DOC-005-1",
+   "biomarker_name": "Apolipoprotein B",
+   "category": "CARDIOVASCULAR",
+   "value": 92,
+   "value_text": null,
+   "unit": "mg/dL",
+   "measured_at": "2026-08-21",
+   "reference_range": {
+    "low": 60,
+    "high": 140
+   },
+   "optimal_range": {
+    "low": null,
+    "high": 80
+   },
+   "status": "outside_optimal",
+   "interpretation": "Within the reference range but outside 150's optimal target; worth improving over time."
+  },
+  {
+   "result_id": "RES-0136",
+   "member_id": "MBR-005",
+   "document_id": "DOC-005-1",
+   "biomarker_name": "LDL cholesterol",
+   "category": "CARDIOVASCULAR",
+   "value": 104,
+   "value_text": null,
+   "unit": "mg/dL",
+   "measured_at": "2026-08-21",
+   "reference_range": {
+    "low": null,
+    "high": 100
+   },
+   "optimal_range": {
+    "low": null,
+    "high": 70
+   },
+   "status": "above_reference",
+   "interpretation": "Above the reference range; flagged for physician review."
+  },
+  {
+   "result_id": "RES-0137",
+   "member_id": "MBR-005",
+   "document_id": "DOC-005-1",
+   "biomarker_name": "HDL cholesterol",
+   "category": "CARDIOVASCULAR",
+   "value": 51,
+   "value_text": null,
+   "unit": "mg/dL",
+   "measured_at": "2026-08-21",
+   "reference_range": {
+    "low": 40,
+    "high": null
+   },
+   "optimal_range": {
+    "low": 50,
+    "high": null
+   },
+   "status": "optimal",
+   "interpretation": "Within 150's optimal range."
+  },
+  {
+   "result_id": "RES-0138",
+   "member_id": "MBR-005",
+   "document_id": "DOC-005-1",
+   "biomarker_name": "Triglycerides",
+   "category": "CARDIOVASCULAR",
+   "value": 118,
+   "value_text": null,
+   "unit": "mg/dL",
+   "measured_at": "2026-08-21",
+   "reference_range": {
+    "low": null,
+    "high": 150
+   },
+   "optimal_range": {
+    "low": null,
+    "high": 100
+   },
+   "status": "outside_optimal",
+   "interpretation": "Within the reference range but outside 150's optimal target; worth improving over time."
+  },
+  {
+   "result_id": "RES-0139",
+   "member_id": "MBR-005",
+   "document_id": "DOC-005-1",
+   "biomarker_name": "Lipoprotein(a) [Lp(a)]",
+   "category": "CARDIOVASCULAR",
+   "value": 9,
+   "value_text": null,
+   "unit": "mg/dL",
+   "measured_at": "2026-08-21",
+   "reference_range": {
+    "low": null,
+    "high": 30
+   },
+   "optimal_range": {
+    "low": null,
+    "high": 30
+   },
+   "status": "optimal",
+   "interpretation": "Within 150's optimal range."
+  },
+  {
+   "result_id": "RES-0140",
+   "member_id": "MBR-005",
+   "document_id": "DOC-005-1",
+   "biomarker_name": "Homocysteine",
+   "category": "CARDIOVASCULAR",
+   "value": 9.8,
+   "value_text": null,
+   "unit": "µmol/L",
+   "measured_at": "2026-08-21",
+   "reference_range": {
+    "low": 3.7,
+    "high": 13.9
+   },
+   "optimal_range": {
+    "low": 5,
+    "high": 9
+   },
+   "status": "outside_optimal",
+   "interpretation": "Within the reference range but outside 150's optimal target; worth improving over time."
+  },
+  {
+   "result_id": "RES-0141",
+   "member_id": "MBR-005",
+   "document_id": "DOC-005-1",
+   "biomarker_name": "HbA1c (glycosylated hemoglobin)",
+   "category": "GLYCEMIC_CONTROL",
+   "value": 5.4,
+   "value_text": null,
+   "unit": "'%",
+   "measured_at": "2026-08-21",
+   "reference_range": {
+    "low": 4.2,
+    "high": 5.7
+   },
+   "optimal_range": {
+    "low": 4.6,
+    "high": 5.3
+   },
+   "status": "outside_optimal",
+   "interpretation": "Within the reference range but outside 150's optimal target; worth improving over time."
+  },
+  {
+   "result_id": "RES-0142",
+   "member_id": "MBR-005",
+   "document_id": "DOC-005-1",
+   "biomarker_name": "Fasting plasma glucose",
+   "category": "GLYCEMIC_CONTROL",
+   "value": 92,
+   "value_text": null,
+   "unit": "mg/dL",
+   "measured_at": "2026-08-21",
+   "reference_range": {
+    "low": 70,
+    "high": 100
+   },
+   "optimal_range": {
+    "low": 75,
+    "high": 90
+   },
+   "status": "outside_optimal",
+   "interpretation": "Within the reference range but outside 150's optimal target; worth improving over time."
+  },
+  {
+   "result_id": "RES-0143",
+   "member_id": "MBR-005",
+   "document_id": "DOC-005-1",
+   "biomarker_name": "Fasting serum insulin",
+   "category": "GLYCEMIC_CONTROL",
+   "value": 9.1,
+   "value_text": null,
+   "unit": "µIU/mL",
+   "measured_at": "2026-08-21",
+   "reference_range": {
+    "low": 3,
+    "high": 25
+   },
+   "optimal_range": {
+    "low": 3,
+    "high": 8
+   },
+   "status": "outside_optimal",
+   "interpretation": "Within the reference range but outside 150's optimal target; worth improving over time."
+  },
+  {
+   "result_id": "RES-0144",
+   "member_id": "MBR-005",
+   "document_id": "DOC-005-1",
+   "biomarker_name": "High-sensitivity CRP (hs-CRP)",
+   "category": "INFLAMMATORY",
+   "value": 0.8,
+   "value_text": null,
+   "unit": "mg/L",
+   "measured_at": "2026-08-21",
+   "reference_range": {
+    "low": null,
+    "high": 1.0
+   },
+   "optimal_range": {
+    "low": null,
+    "high": 0.5
+   },
+   "status": "outside_optimal",
+   "interpretation": "Within the reference range but outside 150's optimal target; worth improving over time."
+  },
+  {
+   "result_id": "RES-0145",
+   "member_id": "MBR-005",
+   "document_id": "DOC-005-1",
+   "biomarker_name": "Vitamin D, total 25-OH",
+   "category": "VITAMINS_MINERALS",
+   "value": 26,
+   "value_text": null,
+   "unit": "ng/mL",
+   "measured_at": "2026-08-21",
+   "reference_range": {
+    "low": 30,
+    "high": 100
+   },
+   "optimal_range": {
+    "low": 40,
+    "high": 60
+   },
+   "status": "below_reference",
+   "interpretation": "Below the reference range; flagged for physician review."
+  },
+  {
+   "result_id": "RES-0146",
+   "member_id": "MBR-005",
+   "document_id": "DOC-005-1",
+   "biomarker_name": "Vitamin B12",
+   "category": "VITAMINS_MINERALS",
+   "value": 480,
+   "value_text": null,
+   "unit": "pg/mL",
+   "measured_at": "2026-08-21",
+   "reference_range": {
+    "low": 211,
+    "high": 911
+   },
+   "optimal_range": {
+    "low": 500,
+    "high": 900
+   },
+   "status": "outside_optimal",
+   "interpretation": "Within the reference range but outside 150's optimal target; worth improving over time."
+  },
+  {
+   "result_id": "RES-0147",
+   "member_id": "MBR-005",
+   "document_id": "DOC-005-1",
+   "biomarker_name": "Ferritin",
+   "category": "IRON_HEMATOLOGY",
+   "value": 190,
+   "value_text": null,
+   "unit": "ng/mL",
+   "measured_at": "2026-08-21",
+   "reference_range": {
+    "low": 30,
+    "high": 400
+   },
+   "optimal_range": {
+    "low": 50,
+    "high": 150
+   },
+   "status": "outside_optimal",
+   "interpretation": "Within the reference range but outside 150's optimal target; worth improving over time."
+  },
+  {
+   "result_id": "RES-0148",
+   "member_id": "MBR-005",
+   "document_id": "DOC-005-1",
+   "biomarker_name": "Magnesium",
+   "category": "VITAMINS_MINERALS",
+   "value": 2.0,
+   "value_text": null,
+   "unit": "mg/dL",
+   "measured_at": "2026-08-21",
+   "reference_range": {
+    "low": 1.7,
+    "high": 2.4
+   },
+   "optimal_range": {
+    "low": 2.0,
+    "high": 2.4
+   },
+   "status": "optimal",
+   "interpretation": "Within 150's optimal range."
+  },
+  {
+   "result_id": "RES-0149",
+   "member_id": "MBR-005",
+   "document_id": "DOC-005-1",
+   "biomarker_name": "Omega-3 Index (DHA + EPA)",
+   "category": "CARDIOVASCULAR",
+   "value": 4.1,
+   "value_text": null,
+   "unit": "'%",
+   "measured_at": "2026-08-21",
+   "reference_range": {
+    "low": 4,
+    "high": 12
+   },
+   "optimal_range": {
+    "low": 8,
+    "high": 12
+   },
+   "status": "outside_optimal",
+   "interpretation": "Within the reference range but outside 150's optimal target; worth improving over time."
+  },
+  {
+   "result_id": "RES-0150",
+   "member_id": "MBR-005",
+   "document_id": "DOC-005-1",
+   "biomarker_name": "TSH",
+   "category": "HORMONAL",
+   "value": 2.4,
+   "value_text": null,
+   "unit": "µIU/mL",
+   "measured_at": "2026-08-21",
+   "reference_range": {
+    "low": 0.55,
+    "high": 4.78
+   },
+   "optimal_range": {
+    "low": 1.0,
+    "high": 2.5
+   },
+   "status": "optimal",
+   "interpretation": "Within 150's optimal range."
+  },
+  {
+   "result_id": "RES-0151",
+   "member_id": "MBR-005",
+   "document_id": "DOC-005-1",
+   "biomarker_name": "Total testosterone",
+   "category": "HORMONAL",
+   "value": 410,
+   "value_text": null,
+   "unit": "ng/dL",
+   "measured_at": "2026-08-21",
+   "reference_range": {
+    "low": 264,
+    "high": 916
+   },
+   "optimal_range": {
+    "low": 500,
+    "high": 900
+   },
+   "status": "outside_optimal",
+   "interpretation": "Within the reference range but outside 150's optimal target; worth improving over time."
+  },
+  {
+   "result_id": "RES-0152",
+   "member_id": "MBR-005",
+   "document_id": "DOC-005-1",
+   "biomarker_name": "Cortisol",
+   "category": "HORMONAL",
+   "value": 21.0,
+   "value_text": null,
+   "unit": "µg/dL",
+   "measured_at": "2026-08-21",
+   "reference_range": {
+    "low": 6.2,
+    "high": 19.4
+   },
+   "optimal_range": {
+    "low": null,
+    "high": null
+   },
+   "status": "above_reference",
+   "interpretation": "Above the reference range; flagged for physician review."
+  },
+  {
+   "result_id": "RES-0153",
+   "member_id": "MBR-005",
+   "document_id": "DOC-005-1",
+   "biomarker_name": "ALT / SGPT",
+   "category": "HEPATOBILIARY",
+   "value": 44,
+   "value_text": null,
+   "unit": "U/L",
+   "measured_at": "2026-08-21",
+   "reference_range": {
+    "low": 3,
+    "high": 50
+   },
+   "optimal_range": {
+    "low": null,
+    "high": 30
+   },
+   "status": "outside_optimal",
+   "interpretation": "Within the reference range but outside 150's optimal target; worth improving over time."
+  },
+  {
+   "result_id": "RES-0154",
+   "member_id": "MBR-005",
+   "document_id": "DOC-005-1",
+   "biomarker_name": "Gamma-glutamyl transferase (GGT)",
+   "category": "HEPATOBILIARY",
+   "value": 36,
+   "value_text": null,
+   "unit": "U/L",
+   "measured_at": "2026-08-21",
+   "reference_range": {
+    "low": 5,
+    "high": 55
+   },
+   "optimal_range": {
+    "low": null,
+    "high": 30
+   },
+   "status": "outside_optimal",
+   "interpretation": "Within the reference range but outside 150's optimal target; worth improving over time."
+  },
+  {
+   "result_id": "RES-0155",
+   "member_id": "MBR-005",
+   "document_id": "DOC-005-1",
+   "biomarker_name": "eGFR by MDRD formula",
+   "category": "KIDNEY_FUNCTION",
+   "value": 92,
+   "value_text": null,
+   "unit": "mL/min/1.73 m²",
+   "measured_at": "2026-08-21",
+   "reference_range": {
+    "low": 90,
+    "high": null
+   },
+   "optimal_range": {
+    "low": 90,
+    "high": null
+   },
+   "status": "optimal",
+   "interpretation": "Within 150's optimal range."
+  },
+  {
+   "result_id": "RES-0156",
+   "member_id": "MBR-005",
+   "document_id": "DOC-005-1",
+   "biomarker_name": "Serum creatinine",
+   "category": "KIDNEY_FUNCTION",
+   "value": 1.04,
+   "value_text": null,
+   "unit": "mg/dL",
+   "measured_at": "2026-08-21",
+   "reference_range": {
+    "low": 0.7,
+    "high": 1.3
+   },
+   "optimal_range": {
+    "low": 0.8,
+    "high": 1.1
+   },
+   "status": "optimal",
+   "interpretation": "Within 150's optimal range."
+  },
+  {
+   "result_id": "RES-0157",
+   "member_id": "MBR-005",
+   "document_id": "DOC-005-1",
+   "biomarker_name": "Uric acid",
+   "category": "KIDNEY_FUNCTION",
+   "value": 6.4,
+   "value_text": null,
+   "unit": "mg/dL",
+   "measured_at": "2026-08-21",
+   "reference_range": {
+    "low": 3.5,
+    "high": 7.2
+   },
+   "optimal_range": {
+    "low": null,
+    "high": 5.5
+   },
+   "status": "outside_optimal",
+   "interpretation": "Within the reference range but outside 150's optimal target; worth improving over time."
+  },
+  {
+   "result_id": "RES-0158",
+   "member_id": "MBR-005",
+   "document_id": "DOC-005-2",
+   "biomarker_name": "Apolipoprotein B",
+   "category": "CARDIOVASCULAR",
+   "value": 88,
+   "value_text": null,
+   "unit": "mg/dL",
+   "measured_at": "2026-11-20",
+   "reference_range": {
+    "low": 60,
+    "high": 140
+   },
+   "optimal_range": {
+    "low": null,
+    "high": 80
+   },
+   "status": "outside_optimal",
+   "interpretation": "Within the reference range but outside 150's optimal target; worth improving over time."
+  },
+  {
+   "result_id": "RES-0159",
+   "member_id": "MBR-005",
+   "document_id": "DOC-005-2",
+   "biomarker_name": "LDL cholesterol",
+   "category": "CARDIOVASCULAR",
+   "value": 98,
+   "value_text": null,
+   "unit": "mg/dL",
+   "measured_at": "2026-11-20",
+   "reference_range": {
+    "low": null,
+    "high": 100
+   },
+   "optimal_range": {
+    "low": null,
+    "high": 70
+   },
+   "status": "outside_optimal",
+   "interpretation": "Within the reference range but outside 150's optimal target; worth improving over time."
+  },
+  {
+   "result_id": "RES-0160",
+   "member_id": "MBR-005",
+   "document_id": "DOC-005-2",
+   "biomarker_name": "HDL cholesterol",
+   "category": "CARDIOVASCULAR",
+   "value": 53,
+   "value_text": null,
+   "unit": "mg/dL",
+   "measured_at": "2026-11-20",
+   "reference_range": {
+    "low": 40,
+    "high": null
+   },
+   "optimal_range": {
+    "low": 50,
+    "high": null
+   },
+   "status": "optimal",
+   "interpretation": "Within 150's optimal range."
+  },
+  {
+   "result_id": "RES-0161",
+   "member_id": "MBR-005",
+   "document_id": "DOC-005-2",
+   "biomarker_name": "Triglycerides",
+   "category": "CARDIOVASCULAR",
+   "value": 104,
+   "value_text": null,
+   "unit": "mg/dL",
+   "measured_at": "2026-11-20",
+   "reference_range": {
+    "low": null,
+    "high": 150
+   },
+   "optimal_range": {
+    "low": null,
+    "high": 100
+   },
+   "status": "outside_optimal",
+   "interpretation": "Within the reference range but outside 150's optimal target; worth improving over time."
+  },
+  {
+   "result_id": "RES-0162",
+   "member_id": "MBR-005",
+   "document_id": "DOC-005-2",
+   "biomarker_name": "Homocysteine",
+   "category": "CARDIOVASCULAR",
+   "value": 9.1,
+   "value_text": null,
+   "unit": "µmol/L",
+   "measured_at": "2026-11-20",
+   "reference_range": {
+    "low": 3.7,
+    "high": 13.9
+   },
+   "optimal_range": {
+    "low": 5,
+    "high": 9
+   },
+   "status": "outside_optimal",
+   "interpretation": "Within the reference range but outside 150's optimal target; worth improving over time."
+  },
+  {
+   "result_id": "RES-0163",
+   "member_id": "MBR-005",
+   "document_id": "DOC-005-2",
+   "biomarker_name": "HbA1c (glycosylated hemoglobin)",
+   "category": "GLYCEMIC_CONTROL",
+   "value": 5.3,
+   "value_text": null,
+   "unit": "'%",
+   "measured_at": "2026-11-20",
+   "reference_range": {
+    "low": 4.2,
+    "high": 5.7
+   },
+   "optimal_range": {
+    "low": 4.6,
+    "high": 5.3
+   },
+   "status": "optimal",
+   "interpretation": "Within 150's optimal range."
+  },
+  {
+   "result_id": "RES-0164",
+   "member_id": "MBR-005",
+   "document_id": "DOC-005-2",
+   "biomarker_name": "Fasting plasma glucose",
+   "category": "GLYCEMIC_CONTROL",
+   "value": 90,
+   "value_text": null,
+   "unit": "mg/dL",
+   "measured_at": "2026-11-20",
+   "reference_range": {
+    "low": 70,
+    "high": 100
+   },
+   "optimal_range": {
+    "low": 75,
+    "high": 90
+   },
+   "status": "optimal",
+   "interpretation": "Within 150's optimal range."
+  },
+  {
+   "result_id": "RES-0165",
+   "member_id": "MBR-005",
+   "document_id": "DOC-005-2",
+   "biomarker_name": "Fasting serum insulin",
+   "category": "GLYCEMIC_CONTROL",
+   "value": 8.4,
+   "value_text": null,
+   "unit": "µIU/mL",
+   "measured_at": "2026-11-20",
+   "reference_range": {
+    "low": 3,
+    "high": 25
+   },
+   "optimal_range": {
+    "low": 3,
+    "high": 8
+   },
+   "status": "outside_optimal",
+   "interpretation": "Within the reference range but outside 150's optimal target; worth improving over time."
+  },
+  {
+   "result_id": "RES-0166",
+   "member_id": "MBR-005",
+   "document_id": "DOC-005-2",
+   "biomarker_name": "High-sensitivity CRP (hs-CRP)",
+   "category": "INFLAMMATORY",
+   "value": 0.6,
+   "value_text": null,
+   "unit": "mg/L",
+   "measured_at": "2026-11-20",
+   "reference_range": {
+    "low": null,
+    "high": 1.0
+   },
+   "optimal_range": {
+    "low": null,
+    "high": 0.5
+   },
+   "status": "outside_optimal",
+   "interpretation": "Within the reference range but outside 150's optimal target; worth improving over time."
+  },
+  {
+   "result_id": "RES-0167",
+   "member_id": "MBR-005",
+   "document_id": "DOC-005-2",
+   "biomarker_name": "Vitamin D, total 25-OH",
+   "category": "VITAMINS_MINERALS",
+   "value": 32,
+   "value_text": null,
+   "unit": "ng/mL",
+   "measured_at": "2026-11-20",
+   "reference_range": {
+    "low": 30,
+    "high": 100
+   },
+   "optimal_range": {
+    "low": 40,
+    "high": 60
+   },
+   "status": "outside_optimal",
+   "interpretation": "Within the reference range but outside 150's optimal target; worth improving over time."
+  },
+  {
+   "result_id": "RES-0168",
+   "member_id": "MBR-005",
+   "document_id": "DOC-005-2",
+   "biomarker_name": "Vitamin B12",
+   "category": "VITAMINS_MINERALS",
+   "value": 505,
+   "value_text": null,
+   "unit": "pg/mL",
+   "measured_at": "2026-11-20",
+   "reference_range": {
+    "low": 211,
+    "high": 911
+   },
+   "optimal_range": {
+    "low": 500,
+    "high": 900
+   },
+   "status": "optimal",
+   "interpretation": "Within 150's optimal range."
+  },
+  {
+   "result_id": "RES-0169",
+   "member_id": "MBR-005",
+   "document_id": "DOC-005-2",
+   "biomarker_name": "Ferritin",
+   "category": "IRON_HEMATOLOGY",
+   "value": 182,
+   "value_text": null,
+   "unit": "ng/mL",
+   "measured_at": "2026-11-20",
+   "reference_range": {
+    "low": 30,
+    "high": 400
+   },
+   "optimal_range": {
+    "low": 50,
+    "high": 150
+   },
+   "status": "outside_optimal",
+   "interpretation": "Within the reference range but outside 150's optimal target; worth improving over time."
+  },
+  {
+   "result_id": "RES-0170",
+   "member_id": "MBR-005",
+   "document_id": "DOC-005-2",
+   "biomarker_name": "Magnesium",
+   "category": "VITAMINS_MINERALS",
+   "value": 2.1,
+   "value_text": null,
+   "unit": "mg/dL",
+   "measured_at": "2026-11-20",
+   "reference_range": {
+    "low": 1.7,
+    "high": 2.4
+   },
+   "optimal_range": {
+    "low": 2.0,
+    "high": 2.4
+   },
+   "status": "optimal",
+   "interpretation": "Within 150's optimal range."
+  },
+  {
+   "result_id": "RES-0171",
+   "member_id": "MBR-005",
+   "document_id": "DOC-005-2",
+   "biomarker_name": "Omega-3 Index (DHA + EPA)",
+   "category": "CARDIOVASCULAR",
+   "value": 5.8,
+   "value_text": null,
+   "unit": "'%",
+   "measured_at": "2026-11-20",
+   "reference_range": {
+    "low": 4,
+    "high": 12
+   },
+   "optimal_range": {
+    "low": 8,
+    "high": 12
+   },
+   "status": "outside_optimal",
+   "interpretation": "Within the reference range but outside 150's optimal target; worth improving over time."
+  },
+  {
+   "result_id": "RES-0172",
+   "member_id": "MBR-005",
+   "document_id": "DOC-005-2",
+   "biomarker_name": "TSH",
+   "category": "HORMONAL",
+   "value": 2.2,
+   "value_text": null,
+   "unit": "µIU/mL",
+   "measured_at": "2026-11-20",
+   "reference_range": {
+    "low": 0.55,
+    "high": 4.78
+   },
+   "optimal_range": {
+    "low": 1.0,
+    "high": 2.5
+   },
+   "status": "optimal",
+   "interpretation": "Within 150's optimal range."
+  },
+  {
+   "result_id": "RES-0173",
+   "member_id": "MBR-005",
+   "document_id": "DOC-005-2",
+   "biomarker_name": "Total testosterone",
+   "category": "HORMONAL",
+   "value": 455,
+   "value_text": null,
+   "unit": "ng/dL",
+   "measured_at": "2026-11-20",
+   "reference_range": {
+    "low": 264,
+    "high": 916
+   },
+   "optimal_range": {
+    "low": 500,
+    "high": 900
+   },
+   "status": "outside_optimal",
+   "interpretation": "Within the reference range but outside 150's optimal target; worth improving over time."
+  },
+  {
+   "result_id": "RES-0174",
+   "member_id": "MBR-005",
+   "document_id": "DOC-005-2",
+   "biomarker_name": "Cortisol",
+   "category": "HORMONAL",
+   "value": 18.2,
+   "value_text": null,
+   "unit": "µg/dL",
+   "measured_at": "2026-11-20",
+   "reference_range": {
+    "low": 6.2,
+    "high": 19.4
+   },
+   "optimal_range": {
+    "low": null,
+    "high": null
+   },
+   "status": "optimal",
+   "interpretation": "Within 150's optimal range."
+  },
+  {
+   "result_id": "RES-0175",
+   "member_id": "MBR-005",
+   "document_id": "DOC-005-2",
+   "biomarker_name": "ALT / SGPT",
+   "category": "HEPATOBILIARY",
+   "value": 39,
+   "value_text": null,
+   "unit": "U/L",
+   "measured_at": "2026-11-20",
+   "reference_range": {
+    "low": 3,
+    "high": 50
+   },
+   "optimal_range": {
+    "low": null,
+    "high": 30
+   },
+   "status": "outside_optimal",
+   "interpretation": "Within the reference range but outside 150's optimal target; worth improving over time."
+  },
+  {
+   "result_id": "RES-0176",
+   "member_id": "MBR-005",
+   "document_id": "DOC-005-2",
+   "biomarker_name": "Gamma-glutamyl transferase (GGT)",
+   "category": "HEPATOBILIARY",
+   "value": 31,
+   "value_text": null,
+   "unit": "U/L",
+   "measured_at": "2026-11-20",
+   "reference_range": {
+    "low": 5,
+    "high": 55
+   },
+   "optimal_range": {
+    "low": null,
+    "high": 30
+   },
+   "status": "outside_optimal",
+   "interpretation": "Within the reference range but outside 150's optimal target; worth improving over time."
+  },
+  {
+   "result_id": "RES-0177",
+   "member_id": "MBR-005",
+   "document_id": "DOC-005-2",
+   "biomarker_name": "eGFR by MDRD formula",
+   "category": "KIDNEY_FUNCTION",
+   "value": 94,
+   "value_text": null,
+   "unit": "mL/min/1.73 m²",
+   "measured_at": "2026-11-20",
+   "reference_range": {
+    "low": 90,
+    "high": null
+   },
+   "optimal_range": {
+    "low": 90,
+    "high": null
+   },
+   "status": "optimal",
+   "interpretation": "Within 150's optimal range."
+  },
+  {
+   "result_id": "RES-0178",
+   "member_id": "MBR-005",
+   "document_id": "DOC-005-2",
+   "biomarker_name": "Serum creatinine",
+   "category": "KIDNEY_FUNCTION",
+   "value": 1.02,
+   "value_text": null,
+   "unit": "mg/dL",
+   "measured_at": "2026-11-20",
+   "reference_range": {
+    "low": 0.7,
+    "high": 1.3
+   },
+   "optimal_range": {
+    "low": 0.8,
+    "high": 1.1
+   },
+   "status": "optimal",
+   "interpretation": "Within 150's optimal range."
+  },
+  {
+   "result_id": "RES-0179",
+   "member_id": "MBR-005",
+   "document_id": "DOC-005-2",
+   "biomarker_name": "Uric acid",
+   "category": "KIDNEY_FUNCTION",
+   "value": 6.2,
+   "value_text": null,
+   "unit": "mg/dL",
+   "measured_at": "2026-11-20",
+   "reference_range": {
+    "low": 3.5,
+    "high": 7.2
+   },
+   "optimal_range": {
+    "low": null,
+    "high": 5.5
+   },
+   "status": "outside_optimal",
+   "interpretation": "Within the reference range but outside 150's optimal target; worth improving over time."
+  },
+  {
+   "result_id": "RES-9001",
+   "member_id": "MBR-001",
+   "document_id": "DOC-001-1",
+   "biomarker_name": "Homocysteine",
+   "category": "CARDIOVASCULAR",
+   "value": 11.2,
+   "value_text": null,
+   "unit": "µmol/L",
+   "measured_at": "2026-08-07",
+   "reference_range": {
+    "low": 3.7,
+    "high": 13.9
+   },
+   "optimal_range": {
+    "low": 5,
+    "high": 9
+   },
+   "status": "outside_optimal",
+   "interpretation": "Within the reference range but outside 150's optimal target; worth improving over time."
+  }
+ ],
+ "documents": [
+  {
+   "document_id": "DOC-001-1",
+   "member_id": "MBR-001",
+   "type": "Biomarker",
+   "filename": "lab_report_mbr-001_2026-08-07.pdf",
+   "uploaded_at": "2026-08-07T10:30:00Z"
+  },
+  {
+   "document_id": "DOC-001-2",
+   "member_id": "MBR-001",
+   "type": "Biomarker",
+   "filename": "lab_report_mbr-001_2026-11-14.pdf",
+   "uploaded_at": "2026-11-14T10:30:00Z"
+  },
+  {
+   "document_id": "DOC-002-1",
+   "member_id": "MBR-002",
+   "type": "Biomarker",
+   "filename": "lab_report_mbr-002_2026-08-14.pdf",
+   "uploaded_at": "2026-08-14T10:30:00Z"
+  },
+  {
+   "document_id": "DOC-002-2",
+   "member_id": "MBR-002",
+   "type": "Biomarker",
+   "filename": "lab_report_mbr-002_2026-11-18.pdf",
+   "uploaded_at": "2026-11-18T10:30:00Z"
+  },
+  {
+   "document_id": "DOC-003-1",
+   "member_id": "MBR-003",
+   "type": "Biomarker",
+   "filename": "lab_report_mbr-003_2026-07-31.pdf",
+   "uploaded_at": "2026-07-31T10:30:00Z"
+  },
+  {
+   "document_id": "DOC-003-2",
+   "member_id": "MBR-003",
+   "type": "Biomarker",
+   "filename": "lab_report_mbr-003_2026-11-06.pdf",
+   "uploaded_at": "2026-11-06T10:30:00Z"
+  },
+  {
+   "document_id": "DOC-004-1",
+   "member_id": "MBR-004",
+   "type": "Biomarker",
+   "filename": "lab_report_mbr-004_2026-09-03.pdf",
+   "uploaded_at": "2026-09-03T10:30:00Z"
+  },
+  {
+   "document_id": "DOC-005-1",
+   "member_id": "MBR-005",
+   "type": "Biomarker",
+   "filename": "lab_report_mbr-005_2026-08-21.pdf",
+   "uploaded_at": "2026-08-21T10:30:00Z"
+  },
+  {
+   "document_id": "DOC-005-2",
+   "member_id": "MBR-005",
+   "type": "Biomarker",
+   "filename": "lab_report_mbr-005_2026-11-20.pdf",
+   "uploaded_at": "2026-11-20T10:30:00Z"
+  }
+ ]
+}

@@ -1,0 +1,76 @@
+{
+ "members": [
+  {
+   "member_id": "MBR-001",
+   "first_name": "Rohan",
+   "last_name": "Iyer",
+   "age": 44,
+   "gender": "male",
+   "city": "Bengaluru",
+   "height_cm": 178,
+   "band_id": "BND-7A21",
+   "primary_physician_id": "PHY-01",
+   "program_start_date": "2026-08-04"
+  },
+  {
+   "member_id": "MBR-002",
+   "first_name": "Meera",
+   "last_name": "Shah",
+   "age": 41,
+   "gender": "female",
+   "city": "Mumbai",
+   "height_cm": 163,
+   "band_id": "BND-3C09",
+   "primary_physician_id": "PHY-02",
+   "program_start_date": "2026-08-11"
+  },
+  {
+   "member_id": "MBR-003",
+   "first_name": "Vikram",
+   "last_name": "Rao",
+   "age": 52,
+   "gender": "male",
+   "city": "Hyderabad",
+   "height_cm": 174,
+   "band_id": "BND-5E44",
+   "primary_physician_id": "PHY-01",
+   "program_start_date": "2026-07-28"
+  },
+  {
+   "member_id": "MBR-004",
+   "first_name": "Ananya",
+   "last_name": "Bose",
+   "age": 38,
+   "gender": "female",
+   "city": "Delhi",
+   "height_cm": 167,
+   "band_id": "BND-1F88",
+   "primary_physician_id": "PHY-02",
+   "program_start_date": "2026-09-01"
+  },
+  {
+   "member_id": "MBR-005",
+   "first_name": "Karan",
+   "last_name": "Malhotra",
+   "age": 47,
+   "gender": "male",
+   "city": "Gurugram",
+   "height_cm": 181,
+   "band_id": "BND-9B12",
+   "primary_physician_id": "PHY-01",
+   "program_start_date": "2026-08-18"
+  }
+ ],
+ "physicians": [
+  {
+   "physician_id": "PHY-01",
+   "name": "Dr. Asha Menon (fictional)",
+   "specialisation": "Endocrinology & Metabolic Health"
+  },
+  {
+   "physician_id": "PHY-02",
+   "name": "Dr. Rahul Kapoor (fictional)",
+   "specialisation": "Internal Medicine"
+  }
+ ]
+}

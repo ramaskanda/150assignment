@@ -1,0 +1,30 @@
+# Rendered by the nginx image's envsubst step at start; ${PORT} comes from Railway.
+# Note: a location with any add_header drops server-level add_header lines,
+# so the security headers are repeated in each location.
+server {
+    listen ${PORT};
+    server_name _;
+    root /usr/share/nginx/html;
+
+    # Hashed build assets never change, so cache them for a year.
+    location /assets/ {
+        add_header Cache-Control "public, max-age=31536000, immutable";
+        add_header X-Content-Type-Options nosniff always;
+        add_header Referrer-Policy no-referrer always;
+        try_files $uri =404;
+    }
+
+    # Single-page app: unknown paths fall back to index.html, which is never cached.
+    location / {
+        add_header Cache-Control "no-cache";
+        add_header X-Content-Type-Options nosniff always;
+        add_header Referrer-Policy no-referrer always;
+        add_header X-Frame-Options DENY always;
+        try_files $uri /index.html;
+    }
+
+    location = /healthz {
+        access_log off;
+        return 200 "ok";
+    }
+}
