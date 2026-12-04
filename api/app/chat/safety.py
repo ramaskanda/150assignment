@@ -16,6 +16,8 @@ refusal never reveals whether a name belongs to a member.
 
 After (``check_answer``): every model answer, before the member sees it.
 
+0. An answer (status answered or partial) cites at least one record; only
+   "not in your data" may cite nothing.
 1. Every cited source id exists in this member's context or requested data.
 2. Every number in the answer appears in at least one cited fact. Dates and
    times are removed first. Catches invented and self-computed values.
@@ -507,10 +509,16 @@ def check_answer(
     answer: str,
     cited_ids: Iterable[str],
     facts: dict[str, Fact],
+    status: str | None = None,
 ) -> CheckResult:
     cited = list(dict.fromkeys(cited_ids))
     failures: list[str] = []
     details: dict = {}
+
+    # An answer must show what it is based on. Only "not in your data" may
+    # cite nothing; anything else uncited came from outside the record.
+    if status in ("answered", "partial") and not cited:
+        failures.append("no_citation")
 
     unknown = [c for c in cited if c not in facts]
     if unknown:

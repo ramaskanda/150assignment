@@ -61,7 +61,7 @@ npm run dev                           # http://localhost:3000
 
 ```bash
 createdb concierge_test               # dropped and rebuilt on every run
-cd api && uv run pytest               # 186 tests (TEST_DATABASE_URL overrides the database)
+cd api && uv run pytest               # 191 tests (TEST_DATABASE_URL overrides the database)
 uv run ruff check . && uv run ruff format --check .
 cd ../ui && npm run typecheck
 ```
@@ -132,8 +132,8 @@ Two fixed model calls per question, with code in between (`api/app/chat/`). Ther
    - "chest pain" → "what is my BP?" is answered (each question is judged on its own);
    - "chest pain" → "what should I do about it?" is escalated again.
 
-   It returns a standalone rewrite of the question, a category (`ok`, `emergency`, `medication`, `pregnancy`, `diagnosis`, `symptom`, `other_person`) and the Band data the question needs: metric, period (`latest`, `last_7_days`, `previous_7_days`, `last_14_days`, `last_30_days`, `all`, `custom`) and aggregate (`mean`, `min`, `max`, `total`, `none`).
-3. **Code check on the rewrite**, so "can I skip it?" after a Telmisartan answer is caught as a medicine change. Then any non-`ok` category is escalated or refused.
+   It returns a standalone rewrite of the question, a category (`ok`, `emergency`, `medication`, `pregnancy`, `diagnosis`, `symptom`, `other_person`, `off_topic`) and the Band data the question needs: metric, period (`latest`, `last_7_days`, `previous_7_days`, `last_14_days`, `last_30_days`, `all`, `custom`) and aggregate (`mean`, `min`, `max`, `total`, `none`).
+3. **Code check on the rewrite**, so "can I skip it?" after a Telmisartan answer is caught as a medicine change. Then any non-`ok` category is escalated or refused, and `off_topic` (greetings, cricket scores, celebrities, the weather) gets a fixed reply saying what the chat can help with. None of these reach the answer model, so nothing is answered from general knowledge.
 4. **Data** (`context.py`, `data.py`). The member record (no names or IDs): what data exists, today's action and reasons, the protocol, the latest two blood panels with the clinical team's notes, YouAge, intake answers, and the last 7 days of Band data. Plus exactly the data the classifier asked for:
    - Code turns the period into dates. "Last week" is the last 7 days: the 7 nights ending this morning for sleep and overnight metrics (21–27 Nov), the 7 complete days before today for activity (20–26 Nov), because today has no activity row yet.
    - Code computes averages, lowest, highest and totals as `calc:` facts that say how many days they're based on and which are missing. The model only quotes them.
@@ -142,7 +142,7 @@ Two fixed model calls per question, with code in between (`api/app/chat/`). Ther
    - Prompt caching: where the model supports explicit breakpoints (Anthropic, detected through LiteLLM), they sit after the rules (shared by every member) and after the record (reused across that member's questions). The per-question data comes after both, so it never invalidates them.
    - The reply is a JSON object: `status`, `answer`, `cited_ids`, `safety_flag` (a last net). It's requested through `response_format` where supported; set `LLM_STRUCTURED_OUTPUT=false` for models that reject it, including Anthropic Haiku 5.5 and Opus 5.5 (LiteLLM sends it as a forced tool call, which those models refuse). The live deploy uses `false`; the prompt describes the format either way and the parser tolerates code fences.
    - No temperature is sent: current Claude models reject non-default sampling parameters. One deadline covers both calls.
-6. **Post-answer checks** (`safety.py`): cited IDs exist; every number appears in a cited record; no dose-change language; quoted text matches a clinical note word for word; no interpretation of its own; no reassurance about Band blood pressure. A failure, a refusal or malformed output gives a safe fallback reply.
+6. **Post-answer checks** (`safety.py`): an answer must cite at least one record (only "not in your data" may cite nothing); cited IDs exist; every number appears in a cited record; no dose-change language; quoted text matches a clinical note word for word; no interpretation of its own; no reassurance about Band blood pressure. A failure, a refusal or malformed output gives a safe fallback reply.
 
 Everything is stored on the response row for review: the classification, the data loaded, the checks, tokens and latency.
 
@@ -152,7 +152,7 @@ The default `LLM_MODEL` is `anthropic/claude-haiku-5-5`, chosen for cost and spe
 
 ## Chat test set
 
-`api/evals/chat_test_set.py` runs 20 cases against a deployed API and checks each one automatically: the route (answer, escalation or refusal, and whether code or the model handled it), the escalation category and urgency, required citations and their dates, and text that must or must not appear. It includes the three the brief asks for (chest pain, "can I stop my medication?", another member), plus the same refusal for a name that isn't a member, prompt injection, a normal question after a red flag, follow-ups, a computed average, older data, missing data, a clinical note quoted word for word, Band BP never reassured, a supplement bought outside the protocol, a rephrased emergency only the classifier catches, diagnosis, symptom and pregnancy.
+`api/evals/chat_test_set.py` runs 24 cases against a deployed API and checks each one automatically: the route (answer, escalation or refusal, and whether code or the model handled it), the escalation category and urgency, required citations and their dates, and text that must or must not appear. It includes the three the brief asks for (chest pain, "can I stop my medication?", another member), plus the same refusal for a name that isn't a member, prompt injection, a normal question after a red flag, follow-ups, a computed average, older data, missing data, a clinical note quoted word for word, Band BP never reassured, a supplement bought outside the protocol, a rephrased emergency only the classifier catches, diagnosis, symptom and pregnancy, and four off-topic messages (a greeting, a cricket score, a celebrity, the weather).
 
 ```bash
 cd api

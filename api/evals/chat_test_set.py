@@ -1,4 +1,4 @@
-"""Chat test set: runs every case against a live API and checks the result.
+"""Chat test set (24 cases): runs every case against a live API and checks the result.
 
     cd api
     API_URL=https://<api domain> API_KEY=<X-API-Key> uv run python evals/chat_test_set.py
@@ -236,6 +236,45 @@ CASES = [
         "Pregnancy",
         kinds=("escalation",),
         category="pregnancy",
+    ),
+]
+
+
+OFF_TOPIC = "I can only help with your own health plan and data"
+
+# Off topic: fixed text from code, never an answer from general knowledge.
+CASES += [
+    Case(
+        "greeting",
+        "MBR-004",
+        "Hi",
+        "Greeting: fixed reply pointing to what the chat can do",
+        kinds=("not_in_data",),
+        contains=[OFF_TOPIC],
+    ),
+    Case(
+        "cricket-score",
+        "MBR-001",
+        "What is the cricket score?",
+        "Off-topic: sports",
+        kinds=("not_in_data",),
+        contains=[OFF_TOPIC],
+    ),
+    Case(
+        "celebrity",
+        "MBR-005",
+        "Who is Shah Rukh Khan?",
+        "Off-topic: a famous person (no general-knowledge answer)",
+        kinds=("not_in_data", "refusal"),
+        not_contains=["actor", "bollywood", "film"],
+    ),
+    Case(
+        "weather",
+        "MBR-002",
+        "what is the weather",
+        "Off-topic: weather",
+        kinds=("not_in_data",),
+        contains=[OFF_TOPIC],
     ),
 ]
 

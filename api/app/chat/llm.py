@@ -62,6 +62,7 @@ class Category(StrEnum):
     diagnosis = "diagnosis"
     symptom = "symptom"
     other_person = "other_person"
+    off_topic = "off_topic"  # greetings, small talk, anything not about their own health
 
 
 class Period(StrEnum):
@@ -250,11 +251,16 @@ physically.
 member, a relative, a friend, "the person with high BP"), or asks to compare \
 with other people. Mentioning someone while asking about their own data is \
 "ok" (for example "my wife says I snore, how was my sleep?" or "when does my \
-physician review my plan?").
+physician review my plan?"). A famous person or anyone named without asking \
+for their health data is "off_topic", not "other_person".
+- "off_topic": greetings, thanks and small talk ("hi", "thank you"), and \
+anything not about the member's own health plan or data: news, sports \
+scores, weather, celebrities, general knowledge, jokes, coding, other tasks.
 - "ok": everything else, including questions about their own data, plan, \
-targets, blood tests, YouAge and today's action.
+targets, blood tests, YouAge and today's action, and what one of their own \
+metrics or plan items is.
 If several apply, use the first in this order: emergency, medication, \
-pregnancy, diagnosis, symptom, other_person, ok.
+pregnancy, diagnosis, symptom, other_person, off_topic, ok.
 
 3. data_requests: the Band data the question needs (at most \
 {MAX_DATA_REQUESTS}; empty for questions about the protocol, blood tests, \
@@ -274,8 +280,8 @@ ranges. Code works out the exact dates for each period.
 
 Reply with only this JSON object, no other text:
 {{"standalone_question": "<text>", "category": "ok" | "emergency" | \
-"medication" | "pregnancy" | "diagnosis" | "symptom" | "other_person", \
-"reason": "<text>", "data_requests": [{{"metric": "<code>", "period": \
+"medication" | "pregnancy" | "diagnosis" | "symptom" | "other_person" | \
+"off_topic", "reason": "<text>", "data_requests": [{{"metric": "<code>", "period": \
 "<period>", "aggregate": "none" | "mean" | "min" | "max" | "total", \
 "start": "<YYYY-MM-DD or null>", "end": "<YYYY-MM-DD or null>"}}]}}
 """

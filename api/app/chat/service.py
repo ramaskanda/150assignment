@@ -118,6 +118,12 @@ TEXT_CHECKS_FAILED = (
     "rephrasing, or ask your physician."
 )
 
+TEXT_OFF_TOPIC = (
+    "I can only help with your own health plan and data: your Band readings, blood "
+    "tests, YouAge, your protocol and today's action. For example, ask \"How did I sleep "
+    'last night?" or "What is my step target?"'
+)
+
 STATUS_TO_KIND = {
     AnswerStatus.answered: ResponseKind.answer,
     AnswerStatus.partial: ResponseKind.partial,
@@ -292,7 +298,7 @@ class ChatPipeline:
             history = [
                 HistoryTurn(question=t.query.text, answer=t.response.text)
                 for t in turns
-                if t.response.kind in ANSWER_KINDS
+                if t.response.kind in ANSWER_KINDS and t.response.author == ResponseAuthor.assistant
             ]
             result = await self.provider.answer(
                 LLMRequest(
@@ -368,7 +374,7 @@ class ChatPipeline:
 
         # 6. Checks on the answer.
         facts = {**context.facts, **requested.facts}
-        checked = check_answer(result.answer, result.cited_ids, facts)
+        checked = check_answer(result.answer, result.cited_ids, facts, status=result.status)
         if not checked.passed:
             return await crud.add_response(
                 db,
@@ -552,6 +558,18 @@ class ChatPipeline:
         if classification.category == Category.other_person:
             return await self._refuse_other_person(
                 db, member, query, HandledBy.model, log, **fields
+            )
+        if classification.category == Category.off_topic:
+            # Fixed text, no answer call: never answered from general knowledge.
+            return await crud.add_response(
+                db,
+                query,
+                author=ResponseAuthor.system,
+                kind=ResponseKind.not_in_data,
+                handled_by=HandledBy.model,
+                text=TEXT_OFF_TOPIC,
+                checks=log,
+                **fields,
             )
         category = EscalationCategory(classification.category.value)
         escalation = await self._escalate(

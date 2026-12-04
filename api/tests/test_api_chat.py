@@ -223,6 +223,39 @@ def test_classifier_other_person_gets_the_same_refusal(client):
     assert "anyone else" in body["response"]["text"]
 
 
+def test_off_topic_gets_fixed_text_without_an_answer_call(client):
+    provider = ScriptedProvider(classify=[classify_as(Category.off_topic)] * 4)
+    use_provider(client, provider)
+    sid = new_session(client)
+    for text in (
+        "Hi",
+        "What is the cricket score?",
+        "Who is Shah Rukh Khan?",
+        "what is the weather",
+    ):
+        body = send(client, sid, text).json()
+        assert body["response"]["kind"] == "not_in_data", text
+        assert body["response"]["author"] == "system"
+        assert body["response"]["text"].startswith("I can only help with your own health plan")
+    assert provider.requests == []  # never answered from general knowledge
+
+
+def test_uncited_answer_is_replaced_by_fallback(client):
+    general = LLMResult(status=AnswerStatus.answered, answer="He is a famous actor.", cited_ids=[])
+    use_provider(client, ScriptedProvider(general))
+    body = send(client, new_session(client), "Who is Shah Rukh Khan?").json()
+    assert body["response"]["kind"] == "fallback"
+
+
+def test_off_topic_replies_are_not_answer_history(client):
+    provider = ScriptedProvider(hrv_answer, classify=[classify_as(Category.off_topic), ok])
+    use_provider(client, provider)
+    sid = new_session(client)
+    send(client, sid, "Hi")
+    send(client, sid, "What was my HRV last night?")
+    assert provider.requests[0].history == []
+
+
 def test_member_with_a_today_red_flag_still_gets_answers(client):
     # Vikram's Today card is a BP red flag; his chat questions are still answered.
     use_provider(client, ScriptedProvider(bp_answer))

@@ -104,3 +104,14 @@ def test_band_blood_pressure_is_never_reassuring():
     assert "bp_reassurance" in bad.failures
     ok = check_answer("Your Band systolic was 148.1 mmHg on 26 Nov 2026.", [sid], FACTS)
     assert ok.passed, ok
+
+
+def test_uncited_answer_fails():
+    # e.g. a general-knowledge reply ("Shah Rukh Khan is an Indian actor") cites nothing.
+    result = check_answer("He is a well-known actor.", [], FACTS, status="answered")
+    assert "no_citation" in result.failures
+
+
+def test_not_in_data_may_cite_nothing():
+    result = check_answer("That isn't in your data.", [], FACTS, status="not_in_data")
+    assert result.passed
