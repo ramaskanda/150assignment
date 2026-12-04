@@ -13,7 +13,12 @@ os.environ["DB_NULL_POOL"] = "true"  # each TestClient / asyncio.run has its own
 os.environ.setdefault("LITELLM_LOCAL_MODEL_COST_MAP", "True")
 
 import asyncio  # noqa: E402
+import sys  # noqa: E402
 from pathlib import Path  # noqa: E402
+
+if sys.platform == "win32":
+    # psycopg's async mode can't run on Windows' default ProactorEventLoop.
+    asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
 
 import pytest  # noqa: E402
 from alembic import command  # noqa: E402

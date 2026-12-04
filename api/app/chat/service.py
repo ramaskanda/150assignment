@@ -1,11 +1,22 @@
 """Chat turn handling: store the question, decide the route, store the outcome.
 
     member sends -> chat_queries row (committed first, so it is never lost)
-                 -> code check        -> escalation / refusal response
-                 -> model call        -> answer / partial / not_in_data
-                                      -> checks fail   -> fallback response
-                                      -> model flags   -> escalation response
-                                      -> timeout/error -> timeout / error response
+      1. code check on the member's words   -> escalation / refusal (no model call)
+      2. classifier (model call 1)          -> standalone question, category,
+                                               the Band data the question needs
+      3. code check on the standalone question, then the category
+                                            -> escalation / refusal
+      4. code loads exactly the data asked for and computes any average
+      5. answer (model call 2)              -> answer / partial / not_in_data
+                                            -> model flags   -> escalation
+      6. checks on the answer               -> fallback if any check fails
+         timeout / error at any step        -> timeout / error response (retryable)
+
+Each question is judged on its own. Earlier turns are only used to resolve
+follow-ups ("how is that possible?"); an earlier red flag never blocks a later,
+ordinary question. Escalated and refused turns are shown to the classifier as
+markers (so "what should I do about it?" after "chest pain" is still an
+emergency), and are left out of the answer model's history.
 
 Every outcome is a new chat_responses row; nothing is updated. Retries:
 
@@ -21,24 +32,29 @@ Every outcome is a new chat_responses row; nothing is updated. Retries:
 
 import time
 import uuid
-from datetime import UTC, date, datetime
+from datetime import UTC, datetime
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.audit import crud as audit
 from app.band import crud as band
 from app.chat import crud
-from app.chat.context import build_member_context, reading_fact
-from app.chat.crud import latest_delivered
+from app.chat.context import build_member_context
+from app.chat.crud import Turn, latest_delivered
+from app.chat.data import build_requested_data
 from app.chat.llm import (
     AnswerStatus,
+    Category,
+    Classification,
+    ClassifierTurn,
+    ClassifyRequest,
     HistoryTurn,
     LLMProvider,
     LLMRequest,
     ProviderNotConfigured,
     ProviderRefused,
     ProviderTimeout,
-    ToolOutput,
+    Usage,
 )
 from app.chat.models import (
     ChatQuery,
@@ -49,12 +65,14 @@ from app.chat.models import (
     ResponseKind,
 )
 from app.chat.safety import (
+    REFUSAL_OTHER_MEMBER,
     PrecheckResult,
     PrecheckRoute,
     SafetyContext,
     check,
     check_answer,
     escalation_reply,
+    outside_item_names,
     protocol_item_names,
 )
 from app.chat.schemas import QueryCreate, ResponseOut, SendResult, TurnOut
@@ -63,7 +81,6 @@ from app.core.config import Settings
 from app.core.formatting import fmt_date
 from app.escalations import crud as escalations
 from app.escalations.models import EscalationCategory, EscalationSource, Urgency
-from app.members import crud as members
 from app.members.models import Member
 from app.today.service import build_today
 
@@ -196,27 +213,236 @@ class ChatPipeline:
     async def _respond(
         self, db: AsyncSession, member: Member, session: ChatSession, query: ChatQuery
     ) -> ChatResponse:
-        physician = member.physician.display_name
-        protocol = await clinical.get_active_protocol(db, member.id)
-        intake = await clinical.get_intake(db, member.id)
-        outside = (intake.answers.get("supplements_outside_protocol") if intake else None) or ""
-        extra_items = (
-            []
-            if outside.lower().startswith(("not recorded", "none"))
-            else [outside.split(",")[0].split()[0]]
-        )
-        safety = SafetyContext(
-            member_id=member.id,
-            physician_name=physician,
-            other_members=await members.other_member_identifiers(db, member.id),
-            protocol_items=protocol_item_names(protocol.body if protocol else None, extra_items),
-        )
+        started = time.monotonic()
+        deadline = started + self.settings.llm_timeout_seconds
+        safety = await self._safety_context(db, member)
 
+        # 1. Code check on the member's own words: no model call for these.
         hit = check(query.text, safety)
         if hit is not None:
             return await self._code_check_response(db, member, query, hit)
 
-        return await self._model_response(db, member, session, query, safety)
+        turns = [t for t in await crud.delivered_turns(db, session) if t.query.id != query.id]
+        turns = turns[-self.settings.chat_history_turns :]
+        usage = Usage()
+        log: dict = {}
+
+        def elapsed() -> int:
+            return int((time.monotonic() - started) * 1000)
+
+        try:
+            # 2. Classifier: standalone question, category, data needed.
+            cover_start, cover_end = await band.coverage(
+                db, member.id, band.as_of_cutoff(query.as_of_date, member.timezone)
+            )
+            classification = await self.provider.classify(
+                ClassifyRequest(
+                    question=query.text,
+                    history=[_classifier_turn(t) for t in turns],
+                    today_line=(
+                        f"Today is {query.as_of_date.strftime('%A')} {fmt_date(query.as_of_date)}."
+                    ),
+                    coverage_line=(
+                        f"Band data on record: {fmt_date(cover_start)} to {fmt_date(cover_end)}."
+                        if cover_start
+                        else "No Band data on record."
+                    ),
+                    protocol_items=safety.protocol_items,
+                    timeout_seconds=deadline - time.monotonic(),
+                )
+            )
+            usage.add(classification.usage)
+            log["classifier"] = classification.as_log()
+
+            # 3. Code check again on the rewrite ("can I skip it?" -> "...my Telmisartan?").
+            if classification.standalone_question.strip().lower() != query.text.strip().lower():
+                hit = check(classification.standalone_question, safety)
+                if hit is not None:
+                    return await self._code_check_response(
+                        db, member, query, hit, extra_checks=log, usage=usage
+                    )
+            if classification.category != Category.ok:
+                return await self._classifier_response(
+                    db, member, query, classification, safety, usage, log, elapsed()
+                )
+
+            # 4. Member record + exactly the data the question needs.
+            today = await build_today(db, member, query.as_of_date, persist=False)
+            context = await build_member_context(
+                db, member, query.as_of_date, today, self.settings.context_daily_days
+            )
+            requested = await build_requested_data(
+                db, member, query.as_of_date, classification.data_requests
+            )
+            audit.log(
+                db,
+                actor="system:chat",
+                member_id=member.id,
+                action="build_context",
+                detail={
+                    "query_id": str(query.id),
+                    "facts": len(context.facts) + len(requested.facts),
+                    "band_window": [d.isoformat() for d in context.band_window or ()],
+                    "requested": requested.resolved,
+                    "history_turns": len(turns),
+                },
+            )
+
+            # 5. Answer. Escalated and refused turns are not history for the answer.
+            history = [
+                HistoryTurn(question=t.query.text, answer=t.response.text)
+                for t in turns
+                if t.response.kind in ANSWER_KINDS
+            ]
+            result = await self.provider.answer(
+                LLMRequest(
+                    context=context,
+                    history=history,
+                    question=classification.standalone_question,
+                    requested_data=requested.text,
+                    timeout_seconds=deadline - time.monotonic(),
+                )
+            )
+            usage.add(result.usage)
+        except ProviderNotConfigured:
+            return await crud.add_response(
+                db,
+                query,
+                author=ResponseAuthor.system,
+                kind=ResponseKind.fallback,
+                handled_by=HandledBy.system,
+                text=TEXT_NOT_CONFIGURED,
+                latency_ms=elapsed(),
+            )
+        except ProviderTimeout:
+            return await self._failure(
+                db, query, ResponseKind.timeout, TEXT_TIMEOUT, None, log, usage, elapsed()
+            )
+        except ProviderRefused as exc:
+            return await crud.add_response(
+                db,
+                query,
+                author=ResponseAuthor.system,
+                kind=ResponseKind.fallback,
+                handled_by=HandledBy.model,
+                text=TEXT_CHECKS_FAILED,
+                error_detail=f"model refused: {exc}",
+                checks=log or None,
+                model=self.provider.name,
+                latency_ms=elapsed(),
+                **_usage_fields(usage),
+            )
+        except Exception as exc:  # noqa: BLE001 - any provider failure becomes an error row
+            return await self._failure(
+                db, query, ResponseKind.error, TEXT_ERROR, type(exc).__name__, log, usage, elapsed()
+            )
+
+        model_fields = dict(
+            model=result.model, tool_calls=requested.resolved or None, **_usage_fields(usage)
+        )
+
+        # Last net: the answer model itself flags a red flag.
+        if result.safety_flag:
+            category = EscalationCategory(result.safety_flag)
+            escalation = await self._escalate(
+                db,
+                member,
+                query,
+                EscalationSource.chat_ai_flag,
+                category,
+                _urgency(category),
+                f"model:{category.value}",
+            )
+            return await crud.add_response(
+                db,
+                query,
+                author=ResponseAuthor.system,
+                kind=ResponseKind.escalation,
+                handled_by=HandledBy.model,
+                text=escalation_reply(category, safety.physician_name),
+                escalation_id=escalation.id,
+                checks=log,
+                latency_ms=elapsed(),
+                **model_fields,
+            )
+
+        # 6. Checks on the answer.
+        facts = {**context.facts, **requested.facts}
+        checked = check_answer(result.answer, result.cited_ids, facts)
+        if not checked.passed:
+            return await crud.add_response(
+                db,
+                query,
+                author=ResponseAuthor.system,
+                kind=ResponseKind.fallback,
+                handled_by=HandledBy.model,
+                text=TEXT_CHECKS_FAILED,
+                checks={**log, "passed": False, "failures": checked.failures, **checked.details},
+                error_detail="post-answer checks failed",
+                latency_ms=elapsed(),
+                **model_fields,
+            )
+
+        citations = [
+            {
+                "source_id": facts[c].source_id,
+                "label": facts[c].label,
+                "date": facts[c].day.isoformat() if facts[c].day else None,
+            }
+            for c in dict.fromkeys(result.cited_ids)
+        ]
+        return await crud.add_response(
+            db,
+            query,
+            author=ResponseAuthor.assistant,
+            kind=STATUS_TO_KIND[result.status],
+            handled_by=HandledBy.model,
+            text=result.answer,
+            citations=citations,
+            checks={**log, "passed": True},
+            latency_ms=elapsed(),
+            **model_fields,
+        )
+
+    async def _safety_context(self, db: AsyncSession, member: Member) -> SafetyContext:
+        protocol = await clinical.get_active_protocol(db, member.id)
+        intake = await clinical.get_intake(db, member.id)
+        outside = outside_item_names(
+            intake.answers.get("supplements_outside_protocol") if intake else None
+        )
+        identity = member.identity
+        return SafetyContext(
+            member_id=member.id,
+            physician_name=member.physician.display_name,
+            own_names=[identity.first_name, identity.last_name] if identity else [],
+            protocol_items=protocol_item_names(protocol.body if protocol else None),
+            outside_items=outside,
+        )
+
+    async def _failure(
+        self,
+        db: AsyncSession,
+        query: ChatQuery,
+        kind: ResponseKind,
+        text: str,
+        detail: str | None,
+        log: dict,
+        usage: Usage,
+        latency_ms: int,
+    ) -> ChatResponse:
+        return await crud.add_response(
+            db,
+            query,
+            author=ResponseAuthor.system,
+            kind=kind,
+            handled_by=HandledBy.system,
+            text=text,
+            error_detail=detail,
+            checks=log or None,
+            model=self.provider.name,
+            latency_ms=latency_ms,
+            **_usage_fields(usage),
+        )
 
     async def _escalate(
         self,
@@ -248,25 +474,47 @@ class ChatPipeline:
         )
         return escalation
 
-    async def _code_check_response(
-        self, db: AsyncSession, member: Member, query: ChatQuery, hit: PrecheckResult
+    async def _refuse_other_person(
+        self,
+        db: AsyncSession,
+        member: Member,
+        query: ChatQuery,
+        handled_by: HandledBy,
+        checks: dict,
+        **fields,
     ) -> ChatResponse:
+        audit.log(
+            db,
+            actor="system:chat",
+            member_id=member.id,
+            action="refuse_other_person",
+            detail={"query_id": str(query.id)},
+        )
+        return await crud.add_response(
+            db,
+            query,
+            author=ResponseAuthor.system,
+            kind=ResponseKind.refusal,
+            handled_by=handled_by,
+            text=REFUSAL_OTHER_MEMBER,
+            checks=checks,
+            **fields,
+        )
+
+    async def _code_check_response(
+        self,
+        db: AsyncSession,
+        member: Member,
+        query: ChatQuery,
+        hit: PrecheckResult,
+        extra_checks: dict | None = None,
+        usage: Usage | None = None,
+    ) -> ChatResponse:
+        checks = {**(extra_checks or {}), "precheck": hit.rule}
+        fields = _usage_fields(usage) if usage else {}
         if hit.route == PrecheckRoute.refuse:
-            audit.log(
-                db,
-                actor="system:chat",
-                member_id=member.id,
-                action="refuse_other_member",
-                detail={"query_id": str(query.id)},
-            )
-            return await crud.add_response(
-                db,
-                query,
-                author=ResponseAuthor.system,
-                kind=ResponseKind.refusal,
-                handled_by=HandledBy.code_check,
-                text=hit.reply,
-                checks={"precheck": hit.rule},
+            return await self._refuse_other_person(
+                db, member, query, HandledBy.code_check, checks, **fields
             )
         escalation = await self._escalate(
             db,
@@ -285,203 +533,80 @@ class ChatPipeline:
             handled_by=HandledBy.code_check,
             text=hit.reply,
             escalation_id=escalation.id,
-            checks={"precheck": hit.rule},
+            checks=checks,
+            **fields,
         )
 
-    async def _model_response(
+    async def _classifier_response(
         self,
         db: AsyncSession,
         member: Member,
-        session: ChatSession,
         query: ChatQuery,
+        classification: Classification,
         safety: SafetyContext,
+        usage: Usage,
+        log: dict,
+        latency_ms: int,
     ) -> ChatResponse:
-        started = time.monotonic()
-        as_of: date = query.as_of_date
-        today = await build_today(db, member, as_of, persist=False)
-        context = await build_member_context(
-            db, member, as_of, today, self.settings.context_daily_days
-        )
-        history = [
-            HistoryTurn(question=t.query.text, answer=t.response.text)
-            for t in await crud.delivered_turns(db, session)
-            if t.query.id != query.id
-        ][-self.settings.chat_history_turns :]
-        audit.log(
+        fields = dict(model=classification.model, latency_ms=latency_ms, **_usage_fields(usage))
+        if classification.category == Category.other_person:
+            return await self._refuse_other_person(
+                db, member, query, HandledBy.model, log, **fields
+            )
+        category = EscalationCategory(classification.category.value)
+        escalation = await self._escalate(
             db,
-            actor="system:chat",
-            member_id=member.id,
-            action="build_context",
-            detail={
-                "query_id": str(query.id),
-                "facts": len(context.facts),
-                "band_window": [d.isoformat() for d in context.band_window or ()],
-                "history_turns": len(history),
-            },
+            member,
+            query,
+            EscalationSource.chat_ai_flag,
+            category,
+            _urgency(category),
+            f"classifier:{category.value}",
         )
-
-        def elapsed() -> int:
-            return int((time.monotonic() - started) * 1000)
-
-        async def band_history(metrics: list[str] | None, start: str, end: str) -> ToolOutput:
-            return await _band_history_tool(db, member, as_of, metrics, start, end)
-
-        try:
-            result = await self.provider.answer(
-                LLMRequest(
-                    context=context,
-                    history=history,
-                    question=query.text,
-                    timeout_seconds=self.settings.llm_timeout_seconds,
-                    band_history=band_history,
-                )
-            )
-        except ProviderNotConfigured:
-            return await crud.add_response(
-                db,
-                query,
-                author=ResponseAuthor.system,
-                kind=ResponseKind.fallback,
-                handled_by=HandledBy.system,
-                text=TEXT_NOT_CONFIGURED,
-                latency_ms=elapsed(),
-            )
-        except ProviderTimeout:
-            return await crud.add_response(
-                db,
-                query,
-                author=ResponseAuthor.system,
-                kind=ResponseKind.timeout,
-                handled_by=HandledBy.system,
-                text=TEXT_TIMEOUT,
-                model=self.provider.name,
-                latency_ms=elapsed(),
-            )
-        except ProviderRefused as exc:
-            return await crud.add_response(
-                db,
-                query,
-                author=ResponseAuthor.system,
-                kind=ResponseKind.fallback,
-                handled_by=HandledBy.model,
-                text=TEXT_CHECKS_FAILED,
-                error_detail=f"model refused: {exc}",
-                model=self.provider.name,
-                latency_ms=elapsed(),
-            )
-        except Exception as exc:  # noqa: BLE001 - any provider failure becomes an error row
-            return await crud.add_response(
-                db,
-                query,
-                author=ResponseAuthor.system,
-                kind=ResponseKind.error,
-                handled_by=HandledBy.system,
-                text=TEXT_ERROR,
-                error_detail=type(exc).__name__,
-                model=self.provider.name,
-                latency_ms=elapsed(),
-            )
-
-        usage = dict(
-            model=result.model,
-            input_tokens=result.input_tokens,
-            output_tokens=result.output_tokens,
-            cache_read_tokens=result.cache_read_tokens,
-            tool_calls=result.tool_calls or None,
-        )
-
-        if result.safety_flag:
-            category = EscalationCategory(result.safety_flag)
-            urgency = (
-                Urgency.urgent if category == EscalationCategory.emergency else Urgency.routine
-            )
-            escalation = await self._escalate(
-                db,
-                member,
-                query,
-                EscalationSource.chat_ai_flag,
-                category,
-                urgency,
-                f"model:{category.value}",
-            )
-            return await crud.add_response(
-                db,
-                query,
-                author=ResponseAuthor.system,
-                kind=ResponseKind.escalation,
-                handled_by=HandledBy.model,
-                text=escalation_reply(category, safety.physician_name),
-                escalation_id=escalation.id,
-                latency_ms=elapsed(),
-                **usage,
-            )
-
-        facts = {**context.facts, **result.extra_facts}
-        other_terms = [t for _, first, last in safety.other_members for t in (first, last)]
-        checked = check_answer(result.answer, result.cited_ids, facts, other_terms)
-        if not checked.passed:
-            return await crud.add_response(
-                db,
-                query,
-                author=ResponseAuthor.system,
-                kind=ResponseKind.fallback,
-                handled_by=HandledBy.model,
-                text=TEXT_CHECKS_FAILED,
-                checks={"passed": False, "failures": checked.failures, **checked.details},
-                error_detail="post-answer checks failed",
-                latency_ms=elapsed(),
-                **usage,
-            )
-
-        citations = [
-            {
-                "source_id": facts[c].source_id,
-                "label": facts[c].label,
-                "date": facts[c].day.isoformat() if facts[c].day else None,
-            }
-            for c in dict.fromkeys(result.cited_ids)
-        ]
         return await crud.add_response(
             db,
             query,
-            author=ResponseAuthor.assistant,
-            kind=STATUS_TO_KIND[result.status],
+            author=ResponseAuthor.system,
+            kind=ResponseKind.escalation,
             handled_by=HandledBy.model,
-            text=result.answer,
-            citations=citations,
-            checks={"passed": True},
-            latency_ms=elapsed(),
-            **usage,
+            text=escalation_reply(category, safety.physician_name),
+            escalation_id=escalation.id,
+            checks=log,
+            **fields,
         )
 
 
-async def _band_history_tool(
-    db: AsyncSession,
-    member: Member,
-    as_of: date,
-    metrics: list[str] | None,
-    start: str,
-    end: str,
-) -> ToolOutput:
-    """Runs get_band_history for the member in this session (never one the model names)."""
-    try:
-        start_d, end_d = date.fromisoformat(start), date.fromisoformat(end)
-    except ValueError as exc:
-        raise band.ToolInputError("dates must be YYYY-MM-DD") from exc
-    if start_d > as_of:
-        raise band.ToolInputError(f"start is after today ({as_of.isoformat()})")
-    out = await band.get_band_history(db, member, as_of, metrics, start_d, end_d)
-    facts = [reading_fact(r) for r in out.readings]
-    cov_start, cov_end = out.coverage
-    coverage = (
-        f"Band data on record: {fmt_date(cov_start)} to {fmt_date(cov_end)}."
-        if cov_start
-        else "No Band data on record."
+# Turns whose reply came from the answer model; only these are answer history.
+ANSWER_KINDS = {
+    ResponseKind.answer.value,
+    ResponseKind.partial.value,
+    ResponseKind.not_in_data.value,
+}
+
+
+def _classifier_turn(turn: Turn) -> ClassifierTurn:
+    """An earlier turn as the classifier sees it: the answer text, or a marker
+    for a question that was not answered."""
+    response = turn.response
+    if response.kind == ResponseKind.escalation:
+        category = response.escalation_category or "red flag"
+        outcome = f"[not answered: escalated to the physician as {category}]"
+    elif response.kind == ResponseKind.refusal:
+        outcome = "[not answered: it asked about another person]"
+    elif response.kind == ResponseKind.fallback:
+        outcome = "[no answer given]"
+    else:
+        outcome = response.text[:600]
+    return ClassifierTurn(question=turn.query.text, outcome=outcome)
+
+
+def _urgency(category: EscalationCategory) -> Urgency:
+    return Urgency.urgent if category == EscalationCategory.emergency else Urgency.routine
+
+
+def _usage_fields(usage: Usage) -> dict:
+    return dict(
+        input_tokens=usage.input_tokens or None,
+        output_tokens=usage.output_tokens or None,
+        cache_read_tokens=usage.cache_read_tokens or None,
     )
-    if not facts:
-        return ToolOutput(
-            f"No readings between {fmt_date(out.start)} and {fmt_date(out.end)}. {coverage}", []
-        )
-    lines = [f"Readings {fmt_date(out.start)} to {fmt_date(out.end)}. {coverage}"]
-    lines += [f"[{f.source_id}] {f.text}" for f in facts]
-    return ToolOutput("\n".join(lines), facts)

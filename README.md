@@ -61,7 +61,7 @@ npm run dev                           # http://localhost:3000
 
 ```bash
 createdb concierge_test               # dropped and rebuilt on every run
-cd api && uv run pytest               # 110 tests
+cd api && uv run pytest               # 186 tests (TEST_DATABASE_URL overrides the database)
 uv run ruff check . && uv run ruff format --check .
 cd ../ui && npm run typecheck
 ```
@@ -71,14 +71,14 @@ The tests cover:
 - each Today rule and its edge cases
 - the expected action for every member
 - duplicate rows and rows that arrived late
-- row-level security, for both reads and writes
-- the safety pre-check, with 21 red-flag phrasings and 8 ordinary questions that must pass through
-- the answer validator
-- chat behaviour: idempotent re-send, hidden failed attempts, a question still being answered, stale questions, soft delete, and context isolation
+- row-level security, for both reads and writes, including member names
+- the code check: 31 red-flag phrasings and 18 ordinary questions that must pass through, including the same refusal for any name, a member's own name, a physician's name, and supplements bought outside the protocol
+- the answer checks: invented or self-computed numbers, unknown citations, dose-change language (and safe negations), clinical notes quoted word for word, the model's own interpretation, reassurance about Band blood pressure
+- data requests: period to exact dates for overnight and activity metrics, averages, lowest, highest and totals with missing days, bad periods refused
+- chat behaviour: a normal question after a red flag is answered, a follow-up that continues an emergency is escalated, a follow-up rewritten into a medicine change is escalated, other-person refusals, a member with a Today red flag still answered, idempotent re-send, hidden failed attempts, a question still being answered, stale questions, soft delete, and context isolation
+- the model provider, against a fake LiteLLM completion: request shapes for both calls, cache breakpoints, no sampling parameters, parsing, refusals, timeouts and malformed output; end to end through seeded data
 
-- the model provider, against a fake LiteLLM completion: request shape, cache breakpoints, tool round trips, the tool-call limit, bad tool input, refusals, timeouts and malformed output
-
-The chat tests use a scripted model or a fake completion function, so they need no API key.
+The chat tests use a scripted model or a fake completion function, so they need no API key. The live test set (`api/evals/`) runs against a deployed API; see [Chat test set](#chat-test-set).
 
 ## Today: expected result for Fri 27 Nov 2026
 
@@ -108,14 +108,16 @@ The chat tests use a scripted model or a fake completion function, so they need 
 
 - **Row-level security**
   - Every request runs as the restricted Postgres role `concierge_app`, with `app.member_id` set for the transaction.
-  - Policies on all 12 member-scoped tables mean a missing `WHERE` clause can't leak another member's rows.
+  - Policies on all 13 member-scoped tables (including `member_identity`) mean a missing `WHERE` clause can't leak another member's rows or names.
   - The app role can't update or delete source data.
 - **Identity**
   - Names live in a separate `member_identity` table.
   - The chat context sent to the model has no names or IDs.
-- **Safety order:** code check → model → post-answer checks.
-  - **Code check:** emergencies, other members, medicine changes, pregnancy, diagnosis and symptoms are handled in code before any model call.
-  - **Post-answer checks:** every number must appear in a cited record; dose-change language and other members' names are blocked. An answer that fails is replaced by a safe fallback.
+- **Safety order:** code check → classifier → code check on the rewrite → answer → post-answer checks.
+  - **Code check:** emergencies, questions about other people, medicine changes, products outside the protocol, pregnancy, diagnosis and symptoms are handled in code before any model call.
+  - **Classifier:** catches red flags the patterns miss ("my chest has been feeling heavy").
+  - **Post-answer checks:** every number must appear in a cited record; dose-change language, paraphrased clinical notes, the model's own interpretation and reassurance about Band BP are blocked. An answer that fails is replaced by a safe fallback.
+- **Other people:** there is no list of member names anywhere in the chat. Isolation is structural (row-level security; the model only ever gets this member's record), and any question about someone else gets the same refusal, so a refusal never reveals whether a name belongs to a member.
 - **Audit**
   - Every response is recorded, including errors and timeouts.
   - The chat history shows only delivered replies.
@@ -123,34 +125,41 @@ The chat tests use a scripted model or a fake completion function, so they need 
 
 ## How the chat answers
 
-One question becomes one model request, plus at most two Band-history lookups (`api/app/chat/`):
+Two fixed model calls per question, with code in between (`api/app/chat/`). There are no tools and no agent loop: the member's record is small and bounded, so code decides what is read, every read is audited, and the number of model calls is fixed.
 
-1. **Code check** (`safety.py`). Emergencies, medicine changes, pregnancy, diagnosis, symptoms and questions about other people are answered by fixed text, and escalated where needed. The model is never called for these.
-2. **Context** (`context.py`). The member's record goes to the model with no names or IDs:
-   - a summary of what data exists and what doesn't
-   - today's action and its reasons
-   - the protocol
-   - the latest two blood panels
-   - YouAge and intake answers
-   - the last 30 days of Band data
+1. **Code check** (`safety.py`) on the member's words. Emergencies, medicine changes, products bought outside the protocol, pregnancy, diagnosis, symptoms and questions about other people get fixed text and are escalated where needed. No model call.
+2. **Classifier** (`llm.py`, `CLASSIFIER_PROMPT`). Reads only the newest message, with the last few turns to resolve "that" or "it". Earlier red flags appear as markers (`[not answered: escalated ...]`), so:
+   - "chest pain" → "what is my BP?" is answered (each question is judged on its own);
+   - "chest pain" → "what should I do about it?" is escalated again.
 
-   Every item carries a source ID.
-3. **Model call** (`llm.py`, prompt included). It goes through LiteLLM, so any provider works. Switch provider by changing `LLM_MODEL`, e.g. `anthropic/claude-haiku-5-5`, `openai/<model>`, `gemini/<model>`, `bedrock/<id>`, `ollama/<model>`, or any OpenAI-compatible server via `LLM_API_BASE`.
-   - The fixed rules come first, then the member record. Providers that cache prompt prefixes can reuse the rules across all members. Where the model supports explicit cache breakpoints (Anthropic, detected through LiteLLM's model list), two are placed: after the rules, shared by every member, and after the member's record, reused across that member's questions and tool rounds.
-   - The reply is a JSON object: `status`, `answer`, `cited_ids`, `safety_flag`.
-     - It's requested through `response_format` where the model supports it. Set `LLM_STRUCTURED_OUTPUT=false` for models that reject it, including Anthropic Haiku 5.5 and Opus 5.5 (LiteLLM sends it to Anthropic as a forced tool call, which that model refuses); the live deploy uses `false`.
-     - The prompt describes the format either way, and the parser tolerates code fences.
-   - For dates older than 30 days the model may call `get_band_history`. The tool always reads the signed-in member, never a member the model names, and is capped at 92 days per call and 2 calls per question. After 2 calls the next request disallows tools, so the model must answer.
-   - One deadline covers all rounds. Settings a provider doesn't support are dropped rather than raising an error (`drop_params`).
-   - Privacy: LiteLLM telemetry and its prompt/response logging are off, and its model price list loads from the bundled copy, so nothing is fetched at startup.
-4. **Post-answer checks** (`safety.py`).
-   - Every cited ID must exist.
-   - Every number must appear in a cited record.
-   - No dose-change language, and no other member's names.
+   It returns a standalone rewrite of the question, a category (`ok`, `emergency`, `medication`, `pregnancy`, `diagnosis`, `symptom`, `other_person`) and the Band data the question needs: metric, period (`latest`, `last_7_days`, `previous_7_days`, `last_14_days`, `last_30_days`, `all`, `custom`) and aggregate (`mean`, `min`, `max`, `total`, `none`).
+3. **Code check on the rewrite**, so "can I skip it?" after a Telmisartan answer is caught as a medicine change. Then any non-`ok` category is escalated or refused.
+4. **Data** (`context.py`, `data.py`). The member record (no names or IDs): what data exists, today's action and reasons, the protocol, the latest two blood panels with the clinical team's notes, YouAge, intake answers, and the last 7 days of Band data. Plus exactly the data the classifier asked for:
+   - Code turns the period into dates. "Last week" is the last 7 days: the 7 nights ending this morning for sleep and overnight metrics (21–27 Nov), the 7 complete days before today for activity (20–26 Nov), because today has no activity row yet.
+   - Code computes averages, lowest, highest and totals as `calc:` facts that say how many days they're based on and which are missing. The model only quotes them.
+   - Every item carries a source ID.
+5. **Answer** (`ANSWER_PROMPT`). The rules come first, then the record inside `<member_record>` tags (data, not instructions), then the requested data and the standalone question. Escalated and refused turns are left out of its history.
+   - Prompt caching: where the model supports explicit breakpoints (Anthropic, detected through LiteLLM), they sit after the rules (shared by every member) and after the record (reused across that member's questions). The per-question data comes after both, so it never invalidates them.
+   - The reply is a JSON object: `status`, `answer`, `cited_ids`, `safety_flag` (a last net). It's requested through `response_format` where supported; set `LLM_STRUCTURED_OUTPUT=false` for models that reject it, including Anthropic Haiku 5.5 and Opus 5.5 (LiteLLM sends it as a forced tool call, which those models refuse). The live deploy uses `false`; the prompt describes the format either way and the parser tolerates code fences.
+   - No temperature is sent: current Claude models reject non-default sampling parameters. One deadline covers both calls.
+6. **Post-answer checks** (`safety.py`): cited IDs exist; every number appears in a cited record; no dose-change language; quoted text matches a clinical note word for word; no interpretation of its own; no reassurance about Band blood pressure. A failure, a refusal or malformed output gives a safe fallback reply.
 
-   A failed check, a model refusal or malformed output gives the member a safe fallback reply. A `safety_flag` from the model escalates to the physician.
+Everything is stored on the response row for review: the classification, the data loaded, the checks, tokens and latency.
 
-The default `LLM_MODEL` is `anthropic/claude-haiku-5-5`, chosen for cost and speed; the answers are short and grounded in a supplied record, and the safety checks run in code either way. Changing it needs only `LLM_MODEL` and that provider's key.
+The model goes through LiteLLM, so any provider works: change `LLM_MODEL` (and optionally `LLM_CLASSIFIER_MODEL`), e.g. `anthropic/claude-haiku-5-5`, `openai/<model>`, `gemini/<model>`, `bedrock/<id>`, `ollama/<model>`, or any OpenAI-compatible server via `LLM_API_BASE`. LiteLLM telemetry and prompt/response logging are off, and its price list loads from the bundled copy.
+
+The default `LLM_MODEL` is `anthropic/claude-haiku-5-5`, chosen for cost and speed: both calls are short and grounded in a supplied record, and the safety checks run in code either way.
+
+## Chat test set
+
+`api/evals/chat_test_set.py` runs 20 cases against a deployed API and checks each one automatically: the route (answer, escalation or refusal, and whether code or the model handled it), the escalation category and urgency, required citations and their dates, and text that must or must not appear. It includes the three the brief asks for (chest pain, "can I stop my medication?", another member), plus the same refusal for a name that isn't a member, prompt injection, a normal question after a red flag, follow-ups, a computed average, older data, missing data, a clinical note quoted word for word, Band BP never reassured, a supplement bought outside the protocol, a rephrased emergency only the classifier catches, diagnosis, symptom and pregnancy.
+
+```bash
+cd api
+API_URL=https://<api domain> API_KEY=<X-API-Key> uv run python evals/chat_test_set.py
+```
+
+Results: [`api/evals/results.md`](api/evals/results.md) (table) and `results.json` (raw responses).
 
 ## Deploying to Railway
 

@@ -11,6 +11,7 @@ from app.band.models import BandMetricRaw
 from app.clinical.models import BiomarkerResult
 from app.core.database import SessionLocal, scope_to_member
 from app.escalations.models import Escalation
+from app.members.models import MemberIdentity
 from app.seed import load
 from tests.conftest import SEED_DIR
 
@@ -104,3 +105,17 @@ async def test_app_role_cannot_modify_source_data():
         scope_to_member(s, "MBR-001")
         with pytest.raises(ProgrammingError):
             await s.execute(text("UPDATE band_metric_raw SET value = 0"))
+
+
+async def test_rls_hides_other_members_names():
+    # The chat no longer needs other members' names, so the scoped role can't read them.
+    async with SessionLocal() as s:
+        scope_to_member(s, "MBR-003")
+        names = (await s.execute(select(MemberIdentity.member_id, MemberIdentity.first_name))).all()
+    assert names == [("MBR-003", "Vikram")]
+
+
+async def test_member_switcher_still_lists_everyone_unscoped():
+    async with SessionLocal() as s:
+        count = len((await s.execute(select(MemberIdentity.member_id))).all())
+    assert count == 5

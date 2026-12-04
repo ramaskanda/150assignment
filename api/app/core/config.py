@@ -46,10 +46,18 @@ class Settings(BaseSettings):
     llm_structured_output: bool = True
     # Passed straight to the provider, e.g. {"reasoning_effort": "low"} (JSON in env).
     llm_extra_params: dict[str, Any] = {}
-    # Whole answer, all rounds. Must stay below pending_query_stale_seconds.
+    # Classifier (first call): defaults to llm_model. It reads one message and
+    # returns a small JSON object, so a cheaper model can be set here.
+    llm_classifier_model: str | None = None
+    llm_classifier_max_tokens: int = 8000
+    # Extra provider params for the classifier only; unset = same as llm_extra_params.
+    llm_classifier_extra_params: dict[str, Any] | None = None
+    # Both calls together. Must stay below pending_query_stale_seconds.
     llm_timeout_seconds: float = 45.0
     chat_history_turns: int = 6
-    context_daily_days: int = 30
+    # Days of Band data always in the member record. Anything else a question
+    # needs (older dates, averages) is loaded on request by code.
+    context_daily_days: int = 7
     pending_query_stale_seconds: int = 60
 
     seed_on_start: bool = False

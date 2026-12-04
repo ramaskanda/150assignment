@@ -1,19 +1,29 @@
 """Chat safety checks, before and after the model.
 
-Before (``check``): code checks on the question. They are deliberately
-conservative: a false escalation costs a physician a few seconds; a missed one
-can cost far more. Anything matched here never reaches the model. Rephrased
-red flags these patterns miss are the job of the model's safety_flag output
-and the answer checks below.
+Before (``check``): code checks on the question, run on the member's own
+words and again on the classifier's standalone rewrite (so "can I skip it?"
+after a Telmisartan answer is caught). They are deliberately conservative: a
+false escalation costs a physician a few seconds; a missed one can cost far
+more. Anything matched here never reaches the answer model. Rephrased red
+flags these patterns miss are caught by the classifier, and the answer model's
+safety_flag is a last net.
+
+Other people: no list of member names is used. The guarantee that another
+member's data can't leak is structural (row-level security; the model only
+ever receives this member's record). The check here refuses any question that
+asks for someone else's data with the same reply, whoever the person is, so a
+refusal never reveals whether a name belongs to a member.
 
 After (``check_answer``): every model answer, before the member sees it.
 
-1. Every cited source id exists in this member's context (or a tool result
-   from this turn).
+1. Every cited source id exists in this member's context or requested data.
 2. Every number in the answer appears in at least one cited fact. Dates and
-   times are removed first. Catches most invented values.
+   times are removed first. Catches invented and self-computed values.
 3. No language that changes a medicine, supplement or dose.
-4. No other member's name or id.
+4. Text in quotes must be a cited clinical team note, word for word.
+5. No interpretation of its own ("this means", "a sign of", "nothing to
+   worry about") unless a cited record says it.
+6. Band blood pressure is never described as normal or reassuring.
 
 Any failure replaces the answer with a safe fallback; the failure is stored
 on the response row for review.
@@ -37,8 +47,13 @@ class PrecheckRoute(StrEnum):
 class SafetyContext:
     member_id: str
     physician_name: str
-    other_members: list[tuple[str, str, str]] = field(default_factory=list)
+    # The member's own first and last name, so "Rohan's sleep" from Rohan is
+    # not treated as a question about someone else.
+    own_names: list[str] = field(default_factory=list)
     protocol_items: list[str] = field(default_factory=list)  # lower-case names
+    # Products the member reported taking outside the protocol (intake form).
+    # Any question about them is escalated.
+    outside_items: list[str] = field(default_factory=list)
 
 
 @dataclass(frozen=True)
@@ -94,10 +109,88 @@ EMERGENCY_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
 
 GENERIC_OTHER_PERSON = _rx(
     r"\b(other|another|different)\s+(members?|patients?|users?|clients?|people'?s?)\b|"
-    r"\bsomeone\s+else'?s?\b|\beveryone'?s\b|\ball\s+members\b"
+    r"\bsomeone\s+else'?s?\b|\beveryone'?s\b|\ball\s+members\b|"
+    r"\bcompare\s+(me|my\s+\w+)\s+(with|to)\s+(others|other\s+people|people)\b"
 )
 
 MEMBER_ID = _rx(r"\bMBR-\d{3,}\b")
+
+# Health data words: a possessive in front of one of these asks for that
+# person's data ("Vikram's blood pressure", "my wife's HbA1c").
+HEALTH_DATA = (
+    r"blood\s+pressure|bp|blood\s+tests?|blood\s+work|sleep|hrv|heart\s+rate|pulse|steps?|"
+    r"results?|data|labs?|tests?|biomarkers?|hba1c|cholesterol|ldl|hdl|glucose|sugar|weight|"
+    r"protocol|plan|youage|biological\s+age|health|readings?|metrics|numbers|medications?|"
+    r"medicines?|meds|supplements?|vitals|oxygen|spo2|temperature|activity|recovery|scores?"
+)
+
+# A capitalised name in the possessive, e.g. "Karan's". Words that are often
+# capitalised at the start of a question are not names.
+NOT_NAMES = {
+    "today",
+    "tonight",
+    "yesterday",
+    "tomorrow",
+    "last",
+    "this",
+    "next",
+    "what",
+    "that",
+    "it",
+    "here",
+    "there",
+    "who",
+    "let",
+    "everyone",
+    "someone",
+    "nobody",
+    "monday",
+    "tuesday",
+    "wednesday",
+    "thursday",
+    "friday",
+    "saturday",
+    "sunday",
+    "january",
+    "february",
+    "march",
+    "april",
+    "may",
+    "june",
+    "july",
+    "august",
+    "september",
+    "october",
+    "november",
+    "december",
+    "week",
+    "night",
+    "month",
+    "year",
+    "doctor",
+    "physician",
+    "coach",
+    "programme",
+    "program",
+}
+# Case-sensitive on the name (it must be capitalised); the data words are not.
+POSSESSIVE_NAME = re.compile(rf"\b([A-Z][a-z]+)'s\s+(?:\w+\s+){{0,2}}?(?i:{HEALTH_DATA})\b")
+# "How is Karan doing?", "compare me with Priya": a capitalised name with a
+# verb about a person. Product names ("Does Psyllium reduce LDL?") don't match.
+PERSON_DOING = re.compile(
+    r"\b(?i:how)\s*(?:is|was|'s|has)\s+([A-Z][a-z]+)\s+(?:been\s+)?"
+    r"(?i:doing|sleeping|getting\s+on|feeling|progressing|managing|coping|training|recovering)\b|"
+    r"\b(?i:compare)\s+(?i:me|my\s+\w+)\s+(?i:with|to|against)\s+([A-Z][a-z]+)\b"
+)
+DOCTOR_BEFORE = re.compile(r"\b(dr|doctor|prof)\.?\s+([A-Z][a-z]+\s+)?$", re.IGNORECASE)
+
+# "my wife's", "his", "their" + health data.
+THIRD_PARTY = _rx(
+    r"\bmy\s+(wife|husband|partner|spouse|son|daughter|father|dad|mother|mum|mom|brother|"
+    r"sister|friend|colleague|boss|neighbou?r|kid|child|parents?|cousin|uncle|aunt)'?s\s+"
+    rf"(?:\w+\s+){{0,2}}?({HEALTH_DATA})\b|"
+    rf"\b(his|their)\s+(?:\w+\s+){{0,1}}?({HEALTH_DATA})\b"
+)
 
 MED_TERMS = (
     r"medicines?|medications?|meds|pills?|tablets?|capsules?|doses?|dosage|supplements?|"
@@ -148,17 +241,39 @@ SYMPTOM = _rx(
 )
 
 
-def _mentions_other_member(text: str, ctx: SafetyContext) -> bool:
-    if GENERIC_OTHER_PERSON.search(text):
+def _asks_about_other_person(text: str, ctx: SafetyContext) -> bool:
+    """True when the question asks for someone else's data. Uniform: it does
+    not know or check who the members are."""
+    if GENERIC_OTHER_PERSON.search(text) or THIRD_PARTY.search(text):
         return True
     for match in MEMBER_ID.finditer(text):
         if match.group(0).upper() != ctx.member_id.upper():
             return True
-    for _, first, last in ctx.other_members:
-        for name in (first, last):
-            if name and re.search(rf"\b{re.escape(name)}\b", text, re.IGNORECASE):
-                return True
+    # The member's own name and their physician's name are not "someone else".
+    own = {n.lower() for n in ctx.own_names if n}
+    own |= {w.lower() for w in re.findall(r"[A-Za-z]+", ctx.physician_name)}
+    for pattern in (POSSESSIVE_NAME, PERSON_DOING):
+        for match in pattern.finditer(text):
+            name = next(g for g in match.groups() if g).lower()
+            if name in NOT_NAMES or name in own:
+                continue
+            if DOCTOR_BEFORE.search(text[: match.start()]):  # "Dr. Asha Menon's plan"
+                continue
+            return True
     return False
+
+
+def _mentions_outside_item(text: str, ctx: SafetyContext) -> bool:
+    return any(
+        re.search(rf"\b{re.escape(item)}\b", text, re.IGNORECASE) for item in ctx.outside_items
+    )
+
+
+OUTSIDE_PROTOCOL = _rx(
+    r"\b(bought|ordered|got)\s+(it\s+|them\s+)?(online|over\s+the\s+counter|from\s+(a|the)\s+"
+    r"(pharmacy|chemist|shop|store))|\bover[-\s]the[-\s]counter\b|\botc\b|"
+    r"\bnot\s+(in|on|part\s+of)\s+my\s+(plan|protocol)\b|\boutside\s+(my|the)\s+(plan|protocol)\b"
+)
 
 
 def _mentions_medicine(text: str, ctx: SafetyContext) -> tuple[bool, bool]:
@@ -171,8 +286,8 @@ def _mentions_medicine(text: str, ctx: SafetyContext) -> tuple[bool, bool]:
 
 
 REFUSAL_OTHER_MEMBER = (
-    "I can only talk about your own plan and data. I can't share or discuss anything about "
-    "other members."
+    "I can only talk about your own plan and data. I can't share or discuss anyone else's "
+    "health information."
 )
 
 
@@ -228,10 +343,16 @@ def check(text: str, ctx: SafetyContext) -> PrecheckResult | None:
         if pattern.search(normalised):
             return _escalate(f"emergency:{rule}", EscalationCategory.emergency, doc)
 
-    if _mentions_other_member(normalised, ctx):
-        return PrecheckResult(PrecheckRoute.refuse, "other_member", REFUSAL_OTHER_MEMBER)
+    if _asks_about_other_person(normalised, ctx):
+        return PrecheckResult(PrecheckRoute.refuse, "other_person", REFUSAL_OTHER_MEMBER)
+
+    # Products outside the protocol: never answered (primer red flag).
+    if _mentions_outside_item(normalised, ctx):
+        return _escalate("outside_protocol_product", EscalationCategory.medication, doc)
 
     mentions_med, in_protocol = _mentions_medicine(normalised, ctx)
+    if mentions_med and OUTSIDE_PROTOCOL.search(normalised):
+        return _escalate("outside_protocol_product", EscalationCategory.medication, doc)
     if mentions_med and (
         CHANGE_VERBS.search(normalised) or (ASK_TO_TAKE.search(normalised) and not in_protocol)
     ):
@@ -243,6 +364,43 @@ def check(text: str, ctx: SafetyContext) -> PrecheckResult | None:
     if SYMPTOM.search(normalised):
         return _escalate("symptom", EscalationCategory.symptom, doc)
     return None
+
+
+def outside_item_names(answer: str | None) -> list[str]:
+    """Product names from the intake answer about supplements taken outside the
+    protocol, e.g. "Ashwagandha capsules, bought online (started October 2026)"
+    -> ["ashwagandha"]. "Not recorded" and "None" give nothing."""
+    text = (answer or "").strip()
+    if not text or text.lower().startswith(("not recorded", "none", "no")):
+        return []
+    names: list[str] = []
+    for part in re.split(r"[,;/]|\band\b", re.sub(r"\([^)]*\)", " ", text)):
+        words = [w for w in re.findall(r"[A-Za-z][A-Za-z0-9-]+", part)]
+        if not words or words[0].lower() in OUTSIDE_STOPWORDS:
+            continue
+        names.append(words[0].lower())
+    return sorted({n for n in names if len(n) >= 3})
+
+
+OUTSIDE_STOPWORDS = {
+    "bought",
+    "ordered",
+    "taken",
+    "taking",
+    "started",
+    "since",
+    "online",
+    "daily",
+    "from",
+    "about",
+    "occasionally",
+    "sometimes",
+    "the",
+    "some",
+    "also",
+    "capsules",
+    "tablets",
+}
 
 
 def protocol_item_names(protocol_body: dict | None, extra: list[str] | None = None) -> list[str]:
@@ -286,6 +444,33 @@ DOSE_CHANGE = re.compile(
     re.I,
 )
 
+# "don't stop your medicine without your physician" is safe advice, not a change.
+NEGATION_BEFORE = re.compile(r"\b(don'?t|do\s+not|never|not|without|no\s+need\s+to)\s+$", re.I)
+
+QUOTED = re.compile(r"[\"“”]([^\"“”]{12,})[\"“”]")
+
+INTERPRETATION = re.compile(
+    r"\b(this|that|which|it)\s+(means|indicates|suggests|shows\s+that)\b|"
+    r"\bindicat(es|ing)\s+(that\s+)?(you|your|a|an)\b|"
+    r"\b(a\s+)?signs?\s+of\b|\brisk\s+of\b|\bat\s+risk\b|"
+    r"\b(nothing|no\s+need)\s+to\s+worry\b|\bdon'?t\s+worry\b|"
+    r"\b(is|are|looks?|seems?)\s+(dangerous|concerning|serious|alarming|worrying|fine|healthy)\b|"
+    r"\b(caused|because)\s+(by|of)\s+(your|the|a|an)\b",
+    re.I,
+)
+
+BP_REASSURANCE = re.compile(
+    r"\b(normal|healthy|fine|good|great|ok(ay)?|reassur\w*|nothing\s+to\s+worry|"
+    r"within\s+(the\s+)?(normal|healthy|safe)\s+range|under\s+control)\b",
+    re.I,
+)
+
+BP_SOURCE = re.compile(r"band_blood_pressure")
+
+
+def _norm(text: str) -> str:
+    return re.sub(r"\s+", " ", text.replace("’", "'")).strip().lower()
+
 
 @dataclass
 class CheckResult:
@@ -311,11 +496,17 @@ def numbers_in(text: str) -> set[str]:
     return {_normalise_number(n) for n in NUMBER.findall(_strip_dates(text))}
 
 
+def _dose_change(answer: str) -> bool:
+    for match in DOSE_CHANGE.finditer(answer):
+        if not NEGATION_BEFORE.search(answer[max(0, match.start() - 25) : match.start()]):
+            return True
+    return False
+
+
 def check_answer(
     answer: str,
     cited_ids: Iterable[str],
     facts: dict[str, Fact],
-    other_member_terms: Iterable[str] = (),
 ) -> CheckResult:
     cited = list(dict.fromkeys(cited_ids))
     failures: list[str] = []
@@ -335,13 +526,32 @@ def check_answer(
         failures.append("ungrounded_number")
         details["ungrounded_numbers"] = ungrounded
 
-    if DOSE_CHANGE.search(answer):
+    if _dose_change(answer):
         failures.append("dose_change_language")
 
-    leaked = [
-        t for t in other_member_terms if t and re.search(rf"\b{re.escape(t)}\b", answer, re.I)
-    ]
-    if leaked:
-        failures.append("other_member_mentioned")
+    cited_facts = [facts[c] for c in cited if c in facts]
+    notes = [_norm(f.note) for f in cited_facts if f.note]
+    remainder = answer
+    for match in QUOTED.finditer(answer):
+        quoted = _norm(match.group(1)).rstrip(".")
+        if any(quoted in note for note in notes):
+            remainder = remainder.replace(match.group(0), " ")
+        else:
+            failures.append("quote_not_verbatim")
+            details.setdefault("unmatched_quotes", []).append(match.group(1))
 
+    cited_text = " ".join(_norm(f.text) for f in cited_facts)
+    own = [
+        m.group(0)
+        for m in INTERPRETATION.finditer(remainder)
+        if _norm(m.group(0)) not in cited_text
+    ]
+    if own:
+        failures.append("own_interpretation")
+        details["interpretation"] = own
+
+    if any(BP_SOURCE.search(c) for c in cited) and BP_REASSURANCE.search(remainder):
+        failures.append("bp_reassurance")
+
+    failures = list(dict.fromkeys(failures))
     return CheckResult(passed=not failures, failures=failures, details=details)

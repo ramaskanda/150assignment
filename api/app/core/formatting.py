@@ -2,7 +2,8 @@ from datetime import date
 
 
 def fmt_date(d: date | None) -> str:
-    return d.strftime("%-d %b %Y") if d else "unknown date"
+    # f-string day, not %-d: %-d is glibc-only and fails on Windows.
+    return f"{d.day} {d.strftime('%b %Y')}" if d else "unknown date"
 
 
 def fmt_day_range(start: date, end: date) -> str:

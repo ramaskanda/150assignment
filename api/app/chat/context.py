@@ -6,8 +6,12 @@ What goes in (one member only, no direct identifiers):
 - today's rule result and computed values (averages, latest value + date),
   so the model quotes numbers instead of calculating them;
 - the protocol, the latest two blood-test panels, YouAge, intake answers;
-- the last N days of Band data, day by day. Older Band data is available
-  through the get_band_history tool.
+- the last N days of Band data, day by day.
+
+Band data a question needs beyond that (older dates, averages, lowest or
+highest values) is loaded by ``build_requested_data``: the classifier names
+the metric, period and aggregate, and code resolves the exact dates and does
+the arithmetic, so the model only quotes values.
 
 Every fact carries a source id. The post-answer checks accept only ids that
 appear here (or that a tool call returned in the same turn).
@@ -54,6 +58,9 @@ class Fact:
     label: str
     day: date | None
     text: str  # used for the numbers-must-match check
+    # The clinical team's one-line interpretation (blood tests only). Answers
+    # may quote it, word for word, and must not add their own.
+    note: str | None = None
 
 
 @dataclass
@@ -105,7 +112,7 @@ async def build_member_context(
     if cov_start:
         older = (
             f"Older Band data ({fmt_day_range(cov_start, window_start - timedelta(days=1))}) "
-            "is available with the get_band_history tool."
+            "exists and is provided under requested data when a question needs it."
             if cov_start < window_start
             else "There is no older Band data."
         )
@@ -237,6 +244,7 @@ async def build_member_context(
                 f"{r.biomarker_name}: {value} {r.unit} on {fmt_date(r.measured_at)}; reference "
                 f"{_fmt_range(r.ref_low, r.ref_high)}; optimal {_fmt_range(r.opt_low, r.opt_high)}; "
                 f'status {r.status}. Clinical team note: "{r.interpretation}"',
+                note=r.interpretation,
             )
         )
 
