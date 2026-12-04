@@ -258,3 +258,12 @@ def test_uncited_quote_from_own_record_passes():
     assert check_answer(answer, [], facts, status="not_in_data").passed
     made_up = 'Your family history says "Father had diabetes".'
     assert "quote_not_verbatim" in check_answer(made_up, [], facts).failures
+
+
+def test_deferring_to_the_physician_is_not_interpretation():
+    answer = "That result is in your record. Your physician can explain what it means for you."
+    assert check_answer(answer, [], FACTS, status="not_in_data").passed
+    assert (
+        "own_interpretation"
+        in check_answer("Your ALT is high, which means liver strain.", [], FACTS).failures
+    )

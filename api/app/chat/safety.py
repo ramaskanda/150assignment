@@ -619,6 +619,8 @@ def check_answer(
         if _norm(m.group(0)) not in cited_text
         and not (explains_today and m.group(0).lower().startswith(("because", "caused")))
         and not _explains_missing(remainder, m)
+        # "your physician can explain what it means" defers, it does not interpret
+        and not re.search(r"\bwhat\s+$", remainder[: m.start()], re.I)
     ]
     if own:
         failures.append("own_interpretation")
