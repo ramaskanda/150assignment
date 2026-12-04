@@ -8,13 +8,17 @@ query that forgets its ``WHERE member_id = ...`` returns nothing rather
 than another member's rows.
 """
 
+import asyncio
+import logging
 from collections.abc import AsyncIterator
 from datetime import datetime
 from enum import StrEnum
 from typing import Any
 
+import psycopg
 from sqlalchemy import Boolean, DateTime, MetaData, event, func, text, true
 from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy.engine import make_url
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column
 from sqlalchemy.pool import NullPool
@@ -64,10 +68,36 @@ def check_in(column: str, enum: type[StrEnum]) -> str:
 
 
 settings = get_settings()
+logger = logging.getLogger("app.db")
+
+# A new connection can be dropped while the database wakes or restarts
+# ("server closed the connection unexpectedly"). Retry it a few times before
+# the request fails, so the first visitor after a quiet spell gets a page.
+CONNECT_ATTEMPTS = 4
+CONNECT_BACKOFF_SECONDS = 0.5
+_conninfo = (
+    make_url(settings.database_url)
+    .set(drivername="postgresql")
+    .render_as_string(hide_password=False)
+)
+
+
+async def _connect() -> psycopg.AsyncConnection:
+    for attempt in range(1, CONNECT_ATTEMPTS + 1):
+        try:
+            return await psycopg.AsyncConnection.connect(_conninfo)
+        except psycopg.OperationalError:
+            if attempt == CONNECT_ATTEMPTS:
+                raise
+            logger.warning("database connect failed, retrying (attempt %s)", attempt)
+            await asyncio.sleep(CONNECT_BACKOFF_SECONDS * attempt)
+    raise AssertionError("unreachable")
+
 
 # psycopg 3 serves both sync (Alembic) and async (the app) from the same URL.
 engine = create_async_engine(
     settings.database_url,
+    async_creator=_connect,
     pool_pre_ping=True,
     **({"poolclass": NullPool} if settings.db_null_pool else {}),
 )

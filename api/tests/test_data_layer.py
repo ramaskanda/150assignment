@@ -119,3 +119,30 @@ async def test_member_switcher_still_lists_everyone_unscoped():
     async with SessionLocal() as s:
         count = len((await s.execute(select(MemberIdentity.member_id))).all())
     assert count == 5
+
+
+def test_connect_retries_a_dropped_connection(monkeypatch):
+    import asyncio
+
+    import psycopg
+
+    from app.core import database
+
+    real = psycopg.AsyncConnection.connect
+    calls = {"n": 0}
+
+    async def flaky(conninfo, **kw):
+        calls["n"] += 1
+        if calls["n"] < 3:
+            raise psycopg.OperationalError("server closed the connection unexpectedly")
+        return await real(conninfo, **kw)
+
+    monkeypatch.setattr(psycopg.AsyncConnection, "connect", flaky)
+    monkeypatch.setattr(database, "CONNECT_BACKOFF_SECONDS", 0)
+
+    async def go():
+        conn = await database._connect()
+        await conn.close()
+
+    asyncio.run(go())
+    assert calls["n"] == 3
