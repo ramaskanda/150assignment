@@ -429,15 +429,17 @@ def protocol_item_names(protocol_body: dict | None, extra: list[str] | None = No
 
 MONTHS = r"(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*"
 
+# A day of the month, or a list or range of them: "24", "24th", "24–26",
+# "24 to 26", "24, 25 and 26". Never part of a larger number ("3,409 and 26").
+_DAY = r"(?<![\d,.])\d{1,2}(?:st|nd|rd|th)?"
+_DAYS = rf"{_DAY}(?:\s*(?:,|[–-]|to|and|through|until|&)\s*(?:and\s+)?{_DAY})*"
+
 DATE_PATTERNS = [
     re.compile(r"\b\d{4}-\d{2}-\d{2}\b"),
-    # "26 Nov", "24–26 Nov", "24 to 26 Nov", "between 24 and 26 Nov"
-    re.compile(
-        rf"\b\d{{1,2}}(?:\s*(?:[–-]|to|and|through|until)\s*\d{{1,2}})?\s+{MONTHS}\.?"
-        r"(?:\s+\d{4})?\b",
-        re.I,
-    ),
-    re.compile(rf"\b{MONTHS}\.?\s+\d{{1,2}}(?:st|nd|rd|th)?(?:,?\s+\d{{4}})?\b", re.I),
+    # "26 Nov", "24–26 Nov", "24 to 26 Nov", "24, 25 and 26 November 2026"
+    re.compile(rf"{_DAYS}\s+{MONTHS}\.?(?:\s+\d{{4}})?\b", re.I),
+    # "Nov 26", "Nov 24–26", "November 24, 25 and 26, 2026"
+    re.compile(rf"\b{MONTHS}\.?\s+{_DAYS}(?:,?\s+\d{{4}})?\b", re.I),
     re.compile(r"\b\d{1,2}:\d{2}\b"),
     re.compile(r"\b(19|20)\d{2}\b"),
 ]

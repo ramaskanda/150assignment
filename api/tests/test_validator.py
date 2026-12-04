@@ -209,3 +209,19 @@ def test_exact_quote_of_a_calculated_record_passes():
     assert check_answer(answer, [SPLIT], RELATION_FACTS, status="answered").passed
     altered = answer.replace("it does not show", "it proves")
     assert "quote_not_verbatim" in check_answer(altered, [SPLIT], RELATION_FACTS).failures
+
+
+def test_lists_of_days_are_dates_not_numbers():
+    facts = {"today:action": TODAY_WALK}
+    for answer in (
+        "Your steps were 3,669, 3,409 and 3,296 on 24, 25 and 26 Nov.",
+        "On Nov 24, 25 and 26 your steps were 3,669, 3,409 and 3,296.",
+        "Your steps on Nov 24–26 were 3,669, 3,409 and 3,296.",
+        "On the 24th, 25th and 26th November you took 3,669, 3,409 and 3,296 steps.",
+    ):
+        result = check_answer(answer, ["today:action"], facts, status="answered")
+        assert result.passed, (answer, result)
+    # A day list must not swallow part of a number before it.
+    assert "4,409" not in TODAY_WALK.text
+    bad = check_answer("You took 4,409 and 26 Nov was low.", ["today:action"], facts)
+    assert "ungrounded_number" in bad.failures
