@@ -1,0 +1,5 @@
+# Always LF: the API and UI are built and run in Linux containers, and a
+# CRLF shell script (e.g. a checkout on Windows) fails at "set -eu".
+* text=auto eol=lf
+*.png binary
+*.ico binary
