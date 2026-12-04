@@ -440,8 +440,9 @@ def evaluate(as_of: date, snap: BandSnapshot, plan: PlanTargets) -> TodayDecisio
                 headline=f"Take a walk toward your {fmt_num(plan.steps_target, 0)} steps",
                 detail=(
                     f"Your steps were {values} over the last three days "
-                    f"({fmt_day_range(run_days[0], run_days[-1])}), all under half your "
-                    f"{fmt_num(plan.steps_target, 0)} daily target. Take a walk today toward your "
+                    f"({fmt_day_range(run_days[0], run_days[-1])}), all under "
+                    f"{fmt_num(limit, 0)}, half your {fmt_num(plan.steps_target, 0)} daily "
+                    f"target. Take a walk today toward your "
                     f"target, alongside {planned}."
                 ),
                 planned_session=plan.planned_session,
