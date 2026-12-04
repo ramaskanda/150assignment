@@ -10,6 +10,8 @@ TEST_DB = os.environ.get("TEST_DATABASE_URL", "postgresql+psycopg://localhost:54
 # Must be set before app modules import settings.
 os.environ["DATABASE_URL"] = TEST_DB
 os.environ["DB_NULL_POOL"] = "true"  # each TestClient / asyncio.run has its own event loop
+# Never pick up a real key from the shell (e.g. after loading deploy env vars).
+os.environ.pop("API_KEY", None)
 os.environ.setdefault("LITELLM_LOCAL_MODEL_COST_MAP", "True")
 
 import asyncio  # noqa: E402

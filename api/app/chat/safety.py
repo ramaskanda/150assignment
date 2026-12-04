@@ -431,7 +431,12 @@ MONTHS = r"(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*"
 
 DATE_PATTERNS = [
     re.compile(r"\b\d{4}-\d{2}-\d{2}\b"),
-    re.compile(rf"\b\d{{1,2}}(?:\s*[–-]\s*\d{{1,2}})?\s+{MONTHS}\.?(?:\s+\d{{4}})?\b", re.I),
+    # "26 Nov", "24–26 Nov", "24 to 26 Nov", "between 24 and 26 Nov"
+    re.compile(
+        rf"\b\d{{1,2}}(?:\s*(?:[–-]|to|and|through|until)\s*\d{{1,2}})?\s+{MONTHS}\.?"
+        r"(?:\s+\d{4})?\b",
+        re.I,
+    ),
     re.compile(rf"\b{MONTHS}\.?\s+\d{{1,2}}(?:st|nd|rd|th)?(?:,?\s+\d{{4}})?\b", re.I),
     re.compile(r"\b\d{1,2}:\d{2}\b"),
     re.compile(r"\b(19|20)\d{2}\b"),
@@ -511,6 +516,21 @@ def numbers_in(text: str) -> set[str]:
     return {_normalise_number(n) for n in NUMBER.findall(_strip_dates(text))}
 
 
+NUMBER_WORDS = {
+    w: str(i)
+    for i, w in enumerate(
+        "zero one two three four five six seven eight nine ten eleven twelve".split()
+    )
+}
+NUMBER_WORD = re.compile(r"\b(" + "|".join(NUMBER_WORDS) + r")\b", re.I)
+
+
+def grounding_numbers(text: str) -> set[str]:
+    """Numbers a cited record supports: its digits, plus small numbers it spells
+    out ("the last three days" grounds "3 days")."""
+    return numbers_in(text) | {NUMBER_WORDS[w.lower()] for w in NUMBER_WORD.findall(text)}
+
+
 def _dose_change(answer: str) -> bool:
     for match in DOSE_CHANGE.finditer(answer):
         if not NEGATION_BEFORE.search(answer[max(0, match.start() - 25) : match.start()]):
@@ -541,7 +561,7 @@ def check_answer(
     cited_numbers: set[str] = set()
     for c in cited:
         if c in facts:
-            cited_numbers |= numbers_in(facts[c].text)
+            cited_numbers |= grounding_numbers(facts[c].text)
     ungrounded = sorted(n for n in numbers_in(answer) if n not in cited_numbers)
     if ungrounded:
         failures.append("ungrounded_number")

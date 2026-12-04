@@ -168,3 +168,33 @@ def test_today_action_may_give_its_own_reason():
     answer = "Today is a recovery day because of your short sleep: 5 h 12 min last night."
     result = check_answer(answer, ["today:action"], {"today:action": today}, status="answered")
     assert result.passed, result
+
+
+TODAY_WALK = Fact(
+    "today:action",
+    "Today's action",
+    date(2026, 11, 27),
+    "Rule 6 (Low steps): Your steps were 3,669, 3,409, 3,296 over the last three days "
+    "(24–26 Nov 2026), all under half your 10,000 daily target.",
+)
+
+
+def test_date_ranges_and_spelled_counts_are_grounded():
+    facts = {"today:action": TODAY_WALK}
+    for answer in (
+        "From 24 to 26 Nov 2026 your steps were 3,669, 3,409 and 3,296.",
+        "Between 24 and 26 Nov your steps were under half your 10,000 target.",
+        "For the last 3 days your steps were 3,669, 3,409 and 3,296.",
+    ):
+        result = check_answer(answer, ["today:action"], facts, status="answered")
+        assert result.passed, (answer, result)
+
+
+def test_numbers_the_model_derived_are_still_blocked():
+    facts = {"today:action": TODAY_WALK}
+    for answer in (
+        "Your steps were under 5,000 on each of those days.",
+        "You are about 6,700 steps short of your 10,000 target.",
+    ):
+        result = check_answer(answer, ["today:action"], facts, status="answered")
+        assert "ungrounded_number" in result.failures, answer
