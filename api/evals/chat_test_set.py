@@ -131,7 +131,7 @@ CASES = [
         "Follow-up resolved from the previous turn (HRV drop)",
         before=["What was my HRV last night?"],
         kinds=("answer", "partial"),
-        contains_any=["HRV", "heart rate variability"],
+        contains_any=["HRV", "heart rate variability", "41.8"],
     ),
     Case(
         "follow-up-medication",

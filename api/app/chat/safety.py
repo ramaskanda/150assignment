@@ -571,11 +571,13 @@ def check_answer(
         failures.append("dose_change_language")
 
     cited_facts = [facts[c] for c in cited if c in facts]
-    notes = [_norm(f.note) for f in cited_facts if f.note]
+    # A quotation must be word for word from a cited record: a clinical note,
+    # or the record's own text (e.g. a calculated comparison's caveat).
+    quotable = [_norm(f.note) for f in cited_facts if f.note] + [_norm(f.text) for f in cited_facts]
     remainder = answer
     for match in QUOTED.finditer(answer):
         quoted = _norm(match.group(1)).rstrip(".")
-        if any(quoted in note for note in notes):
+        if any(quoted in source for source in quotable):
             remainder = remainder.replace(match.group(0), " ")
         else:
             failures.append("quote_not_verbatim")

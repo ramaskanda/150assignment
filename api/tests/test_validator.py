@@ -198,3 +198,14 @@ def test_numbers_the_model_derived_are_still_blocked():
     ):
         result = check_answer(answer, ["today:action"], facts, status="answered")
         assert "ungrounded_number" in result.failures, answer
+
+
+def test_exact_quote_of_a_calculated_record_passes():
+    answer = (
+        "After 12 nights with at least 7 h of sleep your HRV averaged 55.2 ms, and after 16 "
+        'shorter nights 47.9 ms. Your record says: "it does not show that sleep causes the '
+        'difference".'
+    )
+    assert check_answer(answer, [SPLIT], RELATION_FACTS, status="answered").passed
+    altered = answer.replace("it does not show", "it proves")
+    assert "quote_not_verbatim" in check_answer(altered, [SPLIT], RELATION_FACTS).failures
