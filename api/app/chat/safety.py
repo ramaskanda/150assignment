@@ -482,7 +482,9 @@ BP_SOURCE = re.compile(r"band_blood_pressure")
 # sentence says it can't be told ("I can't tell how your sleep affects...").
 RELATIONSHIP = re.compile(
     r"\b(affect(s|ed|ing)?|impact(s|ed|ing)?|caus(e|es|ed|ing)|linked|link\s+between|"
-    r"correlat\w*|associated\s+with|tends?\s+to|relationship|leads?\s+to|results?\s+in)\b",
+    r"correlat\w*|associated\s+with|tends?\s+to|relationship|leads?\s+to|"
+    # "results in lower HRV", not "your blood test results in more detail"
+    r"results?\s+in\s+(?:a|an|higher|lower|more\s+\w+er|less|better|worse|poor)\b)\b",
     re.I,
 )
 NEGATED = re.compile(r"\b(can'?t|cannot|not|don'?t|doesn'?t|isn'?t|unable|no\s+way)\b", re.I)
@@ -595,7 +597,11 @@ def check_answer(
     cited_facts = [facts[c] for c in cited if c in facts]
     # A quotation must be word for word from a cited record: a clinical note,
     # or the record's own text (e.g. a calculated comparison's caveat).
-    quotable = [_norm(f.note) for f in cited_facts if f.note] + [_norm(f.text) for f in cited_facts]
+    # Word for word from this member's own record (clinical notes and record
+    # text), cited or not: a "not in your data" reply cites nothing.
+    quotable = [_norm(f.note) for f in facts.values() if f.note] + [
+        _norm(f.text) for f in facts.values()
+    ]
     remainder = answer
     for match in QUOTED.finditer(answer):
         quoted = _norm(match.group(1)).rstrip(".")

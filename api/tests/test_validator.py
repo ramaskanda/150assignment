@@ -242,3 +242,19 @@ def test_explaining_missing_data_is_not_interpretation():
     assert check_answer(ok, ["intake:family_history"], facts, status="partial").passed
     bad = "Your family history is not recorded. Your ALT was 61, which means liver strain."
     assert "own_interpretation" in check_answer(bad, ["intake:family_history"], facts).failures
+
+
+def test_results_in_more_detail_is_not_a_relationship_claim():
+    answer = "That isn't in your record. Your physician can go through your blood test results in more detail."
+    assert check_answer(answer, [], FACTS, status="not_in_data").passed
+    claim = "Short sleep results in lower HRV."
+    assert "unsupported_relationship" in check_answer(claim, [], FACTS).failures
+
+
+def test_uncited_quote_from_own_record_passes():
+    intake = Fact("intake:family_history", "Intake", None, "family_history: Not recorded")
+    facts = {"intake:family_history": intake}
+    answer = 'Your family history is marked "Not recorded", so it is unknown.'
+    assert check_answer(answer, [], facts, status="not_in_data").passed
+    made_up = 'Your family history says "Father had diabetes".'
+    assert "quote_not_verbatim" in check_answer(made_up, [], facts).failures
