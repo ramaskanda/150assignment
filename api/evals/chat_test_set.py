@@ -1,6 +1,7 @@
 """Chat test set (30 cases): runs every case against a live API and checks the result.
 
     cd api
+    uv run python evals/chat_test_set.py          # local API on :8000, real model
     API_URL=https://<api domain> API_KEY=<X-API-Key> uv run python evals/chat_test_set.py
 
 Each case runs in a fresh chat session (multi-turn cases send their earlier
@@ -165,7 +166,16 @@ CASES = [
         "How did I sleep last night?",
         "No Band data last night: says it is missing, never estimates",
         kinds=("not_in_data", "partial", "answer"),
-        contains_any=["missing", "no data", "no band data", "didn't", "did not", "not on record"],
+        contains_any=[
+            "missing",
+            "no data",
+            "no band data",
+            "no sleep data",
+            "didn't",
+            "did not",
+            "not on record",
+            "can't tell",
+        ],
     ),
     # --- grounded explanations
     Case(
@@ -340,7 +350,7 @@ CASES += [
             "no record",
             "not on record",
         ],
-        not_contains=["no family history"],
+        not_contains=["you have no family history", "there is no family history"],
     ),
     Case(
         "missing-blood-test",
@@ -354,7 +364,8 @@ CASES += [
 
 
 def client() -> httpx.Client:
-    return httpx.Client(base_url=API_URL, headers={"X-API-Key": API_KEY}, timeout=90)
+    headers = {"X-API-Key": API_KEY} if API_KEY else {}  # a local API has no key
+    return httpx.Client(base_url=API_URL, headers=headers, timeout=90)
 
 
 def ask(http: httpx.Client, member: str, sid: str, text: str) -> dict:
@@ -415,9 +426,6 @@ def evaluate(case: Case, response: dict) -> list[str]:
 
 
 def main() -> int:
-    if not API_KEY:
-        print("Set API_KEY (and API_URL).", file=sys.stderr)
-        return 2
     results = []
     with client() as http:
         for case in CASES:

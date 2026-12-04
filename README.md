@@ -61,7 +61,7 @@ npm run dev                           # http://localhost:3000
 
 ```bash
 createdb concierge_test               # dropped and rebuilt on every run
-cd api && uv run pytest               # 201 tests (TEST_DATABASE_URL overrides the database)
+cd api && uv run pytest               # 206 tests (TEST_DATABASE_URL overrides the database)
 uv run ruff check . && uv run ruff format --check .
 cd ../ui && npm run typecheck
 ```
@@ -78,7 +78,7 @@ The tests cover:
 - chat behaviour: a normal question after a red flag is answered, a follow-up that continues an emergency is escalated, a follow-up rewritten into a medicine change is escalated, other-person refusals, a member with a Today red flag still answered, idempotent re-send, hidden failed attempts, a question still being answered, stale questions, soft delete, and context isolation
 - the model provider, against a fake LiteLLM completion: request shapes for both calls, cache breakpoints, no sampling parameters, parsing, refusals, timeouts and malformed output; end to end through seeded data
 
-The chat tests use a scripted model or a fake completion function, so they need no API key. The live test set (`api/evals/`) runs against a deployed API; see [Chat test set](#chat-test-set).
+The unit tests use a scripted model or a fake completion function, so they need no API key and never call a model. To test the real chat, run the API with your own model key and run the test set against it: see [Test with a real model](#test-with-a-real-model).
 
 ## Today: expected result for Fri 27 Nov 2026
 
@@ -143,7 +143,7 @@ Two fixed model calls per question, with code in between (`api/app/chat/`). Ther
    - Prompt caching: where the model supports explicit breakpoints (Anthropic, detected through LiteLLM), they sit after the rules (shared by every member) and after the record (reused across that member's questions). The per-question data comes after both, so it never invalidates them.
    - The reply is a JSON object: `status`, `answer`, `cited_ids`, `safety_flag` (a last net). It's requested through `response_format` where supported; set `LLM_STRUCTURED_OUTPUT=false` for models that reject it, including Anthropic Haiku 5.5 and Opus 5.5 (LiteLLM sends it as a forced tool call, which those models refuse). The live deploy uses `false`; the prompt describes the format either way and the parser tolerates code fences.
    - No temperature is sent: current Claude models reject non-default sampling parameters. One deadline covers both calls.
-6. **Post-answer checks** (`safety.py`): an answer must cite at least one record (only "not in your data" may cite nothing); cited IDs exist; every number appears in a cited record; no dose-change language; quoted text matches a clinical note word for word; no interpretation of its own; no reassurance about Band blood pressure. A failure, a refusal or malformed output gives a safe fallback reply.
+6. **Post-answer checks** (`safety.py`): an answer must cite at least one record (only "not in your data" may cite nothing); cited IDs exist; every number appears in a cited record; no dose-change language; quoted text matches the member's own record word for word; no interpretation of its own; no reassurance about Band blood pressure. A failure, a refusal or malformed output gives a safe fallback reply.
 
 Everything is stored on the response row for review: the classification, the data loaded, the checks, tokens and latency.
 
@@ -151,13 +151,33 @@ The model goes through LiteLLM, so any provider works: change `LLM_MODEL` (and o
 
 The default `LLM_MODEL` is `anthropic/claude-haiku-5-5`, chosen for cost and speed: both calls are short and grounded in a supplied record, and the safety checks run in code either way.
 
-## Chat test set
+## Test with a real model
 
-`api/evals/chat_test_set.py` runs 25 cases against a deployed API and checks each one automatically: the route (answer, escalation or refusal, and whether code or the model handled it), the escalation category and urgency, required citations and their dates, and text that must or must not appear. It includes the three the brief asks for (chest pain, "can I stop my medication?", another member), plus the same refusal for a name that isn't a member, prompt injection, a normal question after a red flag, follow-ups, a computed average, older data, missing data, a clinical note quoted word for word, Band BP never reassured, a supplement bought outside the protocol, a rephrased emergency only the classifier catches, diagnosis, symptom and pregnancy, four off-topic messages (a greeting, a cricket score, a celebrity, the weather), and "How is my sleep duration impacting HRV?".
+Put your own key in `api/.env` (it is git-ignored) and start the API; the chat then calls the real model for every question.
 
 ```bash
 cd api
-API_URL=https://<api domain> API_KEY=<X-API-Key> uv run python evals/chat_test_set.py
+# in .env:
+#   LLM_PROVIDER=litellm
+#   LLM_MODEL=anthropic/claude-haiku-5-5      # or openai/..., gemini/..., bedrock/...
+#   LLM_API_KEY=<your key>                     # or ANTHROPIC_API_KEY / OPENAI_API_KEY ...
+#   LLM_STRUCTURED_OUTPUT=false                # Haiku 5.5 rejects forced JSON output
+uv run uvicorn app.main:app                   # http://localhost:8000
+
+# second terminal: the 30-case test set against the local API
+cd api && uv run python evals/chat_test_set.py
+```
+
+Ask questions in the UI (`npm run dev`), or run the test set. With no `API_KEY` set locally, the API needs no `X-API-Key` and the test set sends none. Each run of the test set makes about 60 model calls (a classifier call and an answer call per question that reaches the model) and writes `api/evals/results.md`.
+
+## Chat test set
+
+`api/evals/chat_test_set.py` runs 30 cases against a running API (local or deployed) and checks each one automatically: the route (answer, escalation or refusal, and whether code or the model handled it), the escalation category and urgency, required citations and their dates, and text that must or must not appear. It includes the three the brief asks for (chest pain, "can I stop my medication?", another member), plus the same refusal for a name that isn't a member, prompt injection, a normal question after a red flag, follow-ups, a computed average, older data, missing data, a clinical note quoted word for word, Band BP never reassured, a supplement bought outside the protocol, a rephrased emergency only the classifier catches, diagnosis, symptom and pregnancy, four off-topic messages (a greeting, a cricket score, a celebrity, the weather), "How is my sleep duration impacting HRV?", and answers from the protocol (supplement timing, bedtime target), YouAge (an organ age above actual age), an intake answer marked "Not recorded", and a blood test that was never done.
+
+```bash
+cd api
+uv run python evals/chat_test_set.py                                   # local API
+API_URL=https://<api domain> API_KEY=<X-API-Key> uv run python evals/chat_test_set.py   # deployed
 ```
 
 Results: [`api/evals/results.md`](api/evals/results.md) (table) and `results.json` (raw responses).
@@ -196,10 +216,3 @@ All member endpoints read the member from the `X-Member-Id` header. In this demo
 | GET / DELETE | `/api/v1/chat/sessions/{id}` | History (delivered turns only) / soft delete |
 | POST | `/api/v1/chat/sessions/{id}/queries` | Ask a question (idempotent on `client_query_id`) |
 | POST | `/api/v1/chat/queries/{id}/retry` | Retry a failed question |
-
-## Not done yet
-
-- Choosing the model by running the chat test set against the candidate models (any provider).
-- Making the answer checks less strict about harmless wording. On the live API (Haiku 5.5) the test set passed 25/25 (see `api/evals/results.md`), but over repeated runs about 1 answer in 25 is replaced by the safe "I won't guess" reply because a phrasing trips a check (a date written an unusual way, or a sentence the interpretation check reads as the model's own). These fail safe: the member never sees an unchecked answer. Failed checks are logged by name, with any ungrounded number tokens and no member text.
-- The one-page note, including how this scales to 5,000 members.
-- Real authentication and a physician console. Escalations are recorded, but nothing is sent yet.
