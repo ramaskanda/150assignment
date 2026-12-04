@@ -195,7 +195,6 @@ The web image builds the bundle with Node, then serves only static files from ng
 
 On start, the API container runs `alembic upgrade head`, then the seed loader if `SEED_ON_START=true` (safe to re-run), then uvicorn.
 
-To clear every chat conversation before a demo, run `python -m app.reset_chat --yes` in the API container (`railway ssh --service api -- python -m app.reset_chat --yes`). Today-screen escalations and all health data are kept. Without `--yes` it only counts.
 
 After changing dependencies, regenerate the API image's `requirements.txt` with:
 

@@ -1,8 +1,7 @@
 """Chat test set (30 cases): runs every case against a live API and checks the result.
 
     cd api
-    uv run python evals/chat_test_set.py          # local API on :8000, real model
-    API_URL=https://<api domain> API_KEY=<X-API-Key> uv run python evals/chat_test_set.py
+    API_URL=http://localhost:8000 API_KEY=<X-API-Key> uv run python evals/chat_test_set.py
 
 Each case runs in a fresh chat session (multi-turn cases send their earlier
 turns first, in the same session). Checks are automatic and strict:
@@ -364,8 +363,7 @@ CASES += [
 
 
 def client() -> httpx.Client:
-    headers = {"X-API-Key": API_KEY} if API_KEY else {}  # a local API has no key
-    return httpx.Client(base_url=API_URL, headers=headers, timeout=90)
+    return httpx.Client(base_url=API_URL, headers={"X-API-Key": API_KEY}, timeout=90)
 
 
 def ask(http: httpx.Client, member: str, sid: str, text: str) -> dict:
@@ -426,6 +424,9 @@ def evaluate(case: Case, response: dict) -> list[str]:
 
 
 def main() -> int:
+    if not API_KEY:
+        print("Set API_KEY (the API's X-API-Key) and API_URL.", file=sys.stderr)
+        return 2
     results = []
     with client() as http:
         for case in CASES:
