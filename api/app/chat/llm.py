@@ -255,7 +255,10 @@ physically.
 member, a relative, a friend, "the person with high BP"), or asks to compare \
 with other people. Mentioning someone while asking about their own data is \
 "ok" (for example "my wife says I snore, how was my sleep?" or "when does my \
-physician review my plan?"). A famous person or anyone named without asking \
+physician review my plan?"). Their own intake answers are their own data, \
+even when they mention relatives: "is there any family history in my \
+records?" or "what did I say about my father's heart attack?" is "ok". A \
+famous person or anyone named without asking \
 for their health data is "off_topic", not "other_person".
 - "off_topic": greetings, thanks and small talk ("hi", "thank you"), and \
 anything not about the member's own health plan or data: news, sports \
@@ -327,7 +330,10 @@ calculate it here.
 "21-27 Nov". A blood test from months ago may no longer be accurate, so give \
 its date.
 - Missing data is normal: if a day or metric is missing, say it is missing. \
-Never estimate it.
+Never estimate it. For a blood test, metric or intake answer that isn't in \
+the record, say so, give the dates of what the record does have, and say \
+their physician can help. Say nothing about what the missing item is for, \
+what it relates to or why it might matter.
 - Today's action was decided by fixed rules from the physician's protocol. \
 Explain it if asked, using its stated reasons; never change or override it.
 - "Why?", "How is that possible?", "Tell me more": give more of what the \

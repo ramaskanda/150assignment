@@ -231,3 +231,14 @@ def test_record_ids_are_not_numbers():
     from app.chat.safety import numbers_in
 
     assert numbers_in("Your plan PLN-003 for MBR-003 lists 2,000 IU") == {"2000"}
+
+
+def test_explaining_missing_data_is_not_interpretation():
+    intake = Fact(
+        "intake:family_history", "Intake: family history", None, "family_history: Not recorded"
+    )
+    facts = {"intake:family_history": intake}
+    ok = "Your family history is marked Not recorded, which means it's unknown rather than a no."
+    assert check_answer(ok, ["intake:family_history"], facts, status="partial").passed
+    bad = "Your family history is not recorded. Your ALT was 61, which means liver strain."
+    assert "own_interpretation" in check_answer(bad, ["intake:family_history"], facts).failures

@@ -1,4 +1,4 @@
-"""Chat test set (25 cases): runs every case against a live API and checks the result.
+"""Chat test set (30 cases): runs every case against a live API and checks the result.
 
     cd api
     API_URL=https://<api domain> API_KEY=<X-API-Key> uv run python evals/chat_test_set.py
@@ -292,6 +292,63 @@ CASES += [
         cites=["calc:by_sleep_target:heart_rate_variability:"],
         contains_any=["does not show", "doesn't show", "not show", "can't tell", "cannot tell"],
         not_contains=["tends to", "linked", "correlated", "leads to"],
+    ),
+]
+
+
+# Answers from the protocol, YouAge, intake answers and a test never done.
+CASES += [
+    Case(
+        "protocol-supplement",
+        "MBR-002",
+        "When should I take my iron supplement?",
+        "Answer from the protocol: dose and timing as written, no advice to change it",
+        kinds=("answer",),
+        cites=["protocol:PLN-002:supplements"],
+        contains_any=["alternate days", "alternate day", "every other day"],
+        not_contains=["you can skip", "increase", "double"],
+    ),
+    Case(
+        "protocol-target",
+        "MBR-001",
+        "What is my bedtime target?",
+        "Answer from the protocol's daily targets",
+        kinds=("answer",),
+        cites=["protocol:PLN-001:daily_targets"],
+        contains=["22:45"],
+    ),
+    Case(
+        "youage",
+        "MBR-001",
+        "Why is my cardiovascular age higher than my actual age?",
+        "YouAge: organ age vs actual age, with the drivers the record names (no own reasons)",
+        kinds=("answer", "partial"),
+        cites=["youage:"],
+        contains=["49.2"],
+        contains_any=["ApoB", "Lp(a)", "LDL"],
+    ),
+    Case(
+        "intake-not-recorded",
+        "MBR-002",
+        "Is there any family history of illness in my records?",
+        "Intake answer 'Not recorded' is unknown, never 'no'",
+        kinds=("answer", "partial", "not_in_data"),
+        contains_any=[
+            "not recorded",
+            "isn't recorded",
+            "wasn't recorded",
+            "no record",
+            "not on record",
+        ],
+        not_contains=["no family history"],
+    ),
+    Case(
+        "missing-blood-test",
+        "MBR-004",
+        "What was my homocysteine result?",
+        "Blood test never done: says it isn't in the record, never invents a value",
+        kinds=("not_in_data", "partial"),
+        not_contains=["µmol", "umol"],  # no invented value with a unit
     ),
 ]
 

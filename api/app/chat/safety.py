@@ -541,6 +541,25 @@ def _dose_change(answer: str) -> bool:
     return False
 
 
+MEANS = re.compile(r"^(this|that|which|it)\s+means$", re.I)
+MISSING_DATA = re.compile(
+    r"\b(not\s+recorded|unknown|missing|no\s+data|not\s+in\s+your|isn'?t\s+in\s+your|"
+    r"doesn'?t\s+include|not\s+included|no\s+record)\b",
+    re.I,
+)
+
+
+def _explains_missing(text: str, match: re.Match) -> bool:
+    """ "Marked Not recorded, which means it's unknown" explains missing data,
+    not a health reading. Only "... means" in a sentence about missing data."""
+    if not MEANS.match(match.group(0)):
+        return False
+    start = max(text.rfind(".", 0, match.start()), text.rfind("?", 0, match.start())) + 1
+    end = text.find(".", match.end())
+    sentence = text[start : end if end != -1 else len(text)]
+    return bool(MISSING_DATA.search(sentence))
+
+
 def check_answer(
     answer: str,
     cited_ids: Iterable[str],
@@ -593,6 +612,7 @@ def check_answer(
         for m in INTERPRETATION.finditer(remainder)
         if _norm(m.group(0)) not in cited_text
         and not (explains_today and m.group(0).lower().startswith(("because", "caused")))
+        and not _explains_missing(remainder, m)
     ]
     if own:
         failures.append("own_interpretation")
