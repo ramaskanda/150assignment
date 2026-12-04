@@ -30,6 +30,7 @@ Every outcome is a new chat_responses row; nothing is updated. Retries:
 - History shows only questions with a delivered reply.
 """
 
+import logging
 import time
 import uuid
 from datetime import UTC, datetime
@@ -83,6 +84,8 @@ from app.escalations import crud as escalations
 from app.escalations.models import EscalationCategory, EscalationSource, Urgency
 from app.members.models import Member
 from app.today.service import build_today
+
+logger = logging.getLogger("app.chat")
 
 
 class ChatError(Exception):
@@ -382,6 +385,10 @@ class ChatPipeline:
         facts = {**context.facts, **requested.facts}
         checked = check_answer(result.answer, result.cited_ids, facts, status=result.status)
         if not checked.passed:
+            # Check names only: no member text in logs.
+            logger.warning(
+                "chat answer failed checks query=%s failures=%s", query.id, checked.failures
+            )
             return await crud.add_response(
                 db,
                 query,
