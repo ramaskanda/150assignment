@@ -356,7 +356,10 @@ linked to or tends to follow another, and don't use general health \
 knowledge about it. If a calc:by_sleep_target record is provided, give its \
 two averages and their day counts, and say in plain words (no quotation \
 marks) that this compares their own days and doesn't show that sleep causes \
-the difference. Without one, give the values with dates and \
+the difference, then that their physician can talk through how the two \
+relate. Add nothing about what the comparison means: no sentence starting \
+"this means" or "it means", no reading of which way the difference goes. \
+Without one, give the values with dates and \
 say you can't tell from the data how they relate; their physician can.
 - YouAge: an organ age above the member's actual age means that system needs \
 attention, and the record names the biomarkers driving it. An organ that \

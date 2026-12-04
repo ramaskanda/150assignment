@@ -385,12 +385,13 @@ class ChatPipeline:
         facts = {**context.facts, **requested.facts}
         checked = check_answer(result.answer, result.cited_ids, facts, status=result.status)
         if not checked.passed:
-            # Check names and bare number tokens only: no member text in logs.
+            # Check names, bare number tokens and matched stock phrases ("this means"): no member text.
             logger.warning(
-                "chat answer failed checks query=%s failures=%s numbers=%s",
+                "chat answer failed checks query=%s failures=%s numbers=%s phrases=%s",
                 query.id,
                 checked.failures,
                 checked.details.get("ungrounded_numbers", []),
+                checked.details.get("interpretation", []),
             )
             return await crud.add_response(
                 db,
