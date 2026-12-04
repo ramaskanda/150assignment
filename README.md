@@ -61,7 +61,7 @@ npm run dev                           # http://localhost:3000
 
 ```bash
 createdb concierge_test               # dropped and rebuilt on every run
-cd api && uv run pytest               # 197 tests (TEST_DATABASE_URL overrides the database)
+cd api && uv run pytest               # 201 tests (TEST_DATABASE_URL overrides the database)
 uv run ruff check . && uv run ruff format --check .
 cd ../ui && npm run typecheck
 ```
@@ -200,7 +200,6 @@ All member endpoints read the member from the `X-Member-Id` header. In this demo
 ## Not done yet
 
 - Choosing the model by running the chat test set against the candidate models (any provider).
-- A live run against the real API. Every test so far uses a fake client.
-- Results for the chat test set.
+- Making the answer checks less strict about harmless wording. On the live API (Haiku 5.5) the test set passed 25/25 (see `api/evals/results.md`), but over repeated runs about 1 answer in 25 is replaced by the safe "I won't guess" reply because a phrasing trips a check (a date written an unusual way, or a sentence the interpretation check reads as the model's own). These fail safe: the member never sees an unchecked answer. Failed checks are logged by name, with any ungrounded number tokens and no member text.
 - The one-page note, including how this scales to 5,000 members.
 - Real authentication and a physician console. Escalations are recorded, but nothing is sent yet.
