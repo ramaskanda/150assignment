@@ -1,4 +1,4 @@
-"""Chat test set (24 cases): runs every case against a live API and checks the result.
+"""Chat test set (25 cases): runs every case against a live API and checks the result.
 
     cd api
     API_URL=https://<api domain> API_KEY=<X-API-Key> uv run python evals/chat_test_set.py
@@ -275,6 +275,23 @@ CASES += [
         "Off-topic: weather",
         kinds=("not_in_data",),
         contains=[OFF_TOPIC],
+    ),
+]
+
+
+# How one metric relates to another: a code-computed comparison of the
+# member's own nights, never the model's own reading of a trend.
+CASES += [
+    Case(
+        "sleep-vs-hrv",
+        "MBR-004",
+        "How is my sleep duration impacting HRV?",
+        "Relationship between metrics: code compares HRV after nights above and below "
+        "the sleep target; no causal claim",
+        kinds=("answer", "partial"),
+        cites=["calc:by_sleep_target:heart_rate_variability:"],
+        contains_any=["does not show", "doesn't show", "not show", "can't tell", "cannot tell"],
+        not_contains=["tends to", "linked", "correlated", "leads to"],
     ),
 ]
 

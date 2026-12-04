@@ -138,3 +138,38 @@ async def test_requested_data_is_loaded_for_this_member_only():
         "rows": data.resolved[0]["rows"],
     }
     assert f"[{calc}]" in data.text
+
+
+def test_sleep_split_compares_own_days_and_says_it_is_not_cause():
+    from app.chat.data import sleep_split_fact
+
+    days = [date(2026, 11, d) for d in range(21, 28)]
+    sleep_minutes = [480, 450, 300, 330, 470, None, 312]
+    hrv = [56.0, 54.0, 44.0, 46.0, 58.0, 50.0, 41.8]
+    sleep = [reading(d, m) for d, m in zip(days, sleep_minutes, strict=True) if m]
+    values = [reading(d, v, "heart_rate_variability", "ms") for d, v in zip(days, hrv, strict=True)]
+    fact = sleep_split_fact(
+        "heart_rate_variability", days[0], days[-1], values, sleep, target_hours=7
+    )
+    assert fact.source_id == "calc:by_sleep_target:heart_rate_variability:2026-11-21:2026-11-27"
+    assert "after the 3 nights with at least 7 h (your protocol's sleep target)" in fact.text
+    assert "averaged 56 ms" in fact.text  # (56 + 54 + 58) / 3
+    assert "after the 3 nights with less it averaged 43.9 ms" in fact.text  # (44 + 46 + 41.8) / 3
+    assert "1 nights lacked sleep" in fact.text
+    assert "does not show that sleep causes" in fact.text
+
+
+def test_sleep_split_needs_two_days_each_side():
+    from app.chat.data import sleep_split_fact
+
+    day = date(2026, 11, 27)
+    fact = sleep_split_fact(
+        "heart_rate_variability",
+        day,
+        day,
+        [reading(day, 41.8, "heart_rate_variability", "ms")],
+        [reading(day, 312)],
+        target_hours=None,
+    )
+    assert "not enough data to compare" in fact.text
+    assert "7 h (the usual goal)" in fact.text

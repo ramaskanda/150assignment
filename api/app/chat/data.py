@@ -176,6 +176,61 @@ def aggregate_fact(
     return Fact(sid, label, end, text + ".")
 
 
+MIN_SPLIT_DAYS = 2  # per side, or there is nothing to compare
+DEFAULT_SLEEP_TARGET_HOURS = 7.0  # primer: 7-9 h is the usual goal
+
+
+def sleep_split_fact(
+    metric: str,
+    start: date,
+    end: date,
+    readings: list[band.Reading],
+    sleep: list[band.Reading],
+    target_hours: float | None,
+) -> Fact:
+    """The metric averaged after nights at or above the sleep target and after
+    nights below it, pairing each day with the night that ended that morning
+    (sleep and overnight metrics share the morning's date; activity on a day
+    comes after that night). Descriptive only: it says so in its text."""
+    sid = f"calc:by_sleep_target:{metric}:{start.isoformat()}:{end.isoformat()}"
+    span = fmt_day_range(start, end)
+    noun = "nights" if is_overnight(metric) else "days"
+    label = f"Calculated {metric_label(metric)} by sleep, {span}"
+    from_protocol = target_hours is not None
+    target = target_hours if from_protocol else DEFAULT_SLEEP_TARGET_HOURS
+    target_text = f"{fmt_num(target)} h" + (
+        " (your protocol's sleep target)" if from_protocol else " (the usual goal)"
+    )
+
+    values = {r.metric_date: r.value for r in readings if start <= r.metric_date <= end}
+    slept = {r.metric_date: r.value for r in sleep if start <= r.metric_date <= end}
+    both = sorted(set(values) & set(slept))
+    high = [values[d] for d in both if slept[d] >= target * 60]
+    low = [values[d] for d in both if slept[d] < target * 60]
+    unpaired = len(_days(start, end)) - len(both)
+    unit = _unit(readings)
+
+    if len(high) < MIN_SPLIT_DAYS or len(low) < MIN_SPLIT_DAYS:
+        text = (
+            f"{metric_label(metric).capitalize()} by sleep for {span}: not enough data to "
+            f"compare. Needs at least {MIN_SPLIT_DAYS} {noun} on each side of {target_text}; "
+            f"there were {len(high)} at or above it and {len(low)} below it "
+            f"({unpaired} {noun} lacked sleep or {metric_label(metric)} data)."
+        )
+        return Fact(sid, label, end, text)
+
+    text = (
+        f"{metric_label(metric).capitalize()} by sleep for {span}: after the {len(high)} "
+        f"nights with at least {target_text} of sleep it averaged "
+        f"{format_value(metric, sum(high) / len(high), unit)}; after the {len(low)} nights "
+        f"with less it averaged {format_value(metric, sum(low) / len(low), unit)}. "
+        f"{unpaired} {noun} lacked sleep or {metric_label(metric)} data and are not counted. "
+        "This compares the member's own days; it does not show that sleep causes the "
+        "difference."
+    )
+    return Fact(sid, label, end, text)
+
+
 @dataclass
 class RequestedData:
     text: str = ""
@@ -184,7 +239,11 @@ class RequestedData:
 
 
 async def build_requested_data(
-    db: AsyncSession, member: Member, as_of: date, requests: list[DataRequest]
+    db: AsyncSession,
+    member: Member,
+    as_of: date,
+    requests: list[DataRequest],
+    sleep_target_hours: float | None = None,
 ) -> RequestedData:
     """Loads exactly the requested Band data for this member (RLS applies too)."""
     out = RequestedData()
@@ -214,7 +273,17 @@ async def build_requested_data(
 
         noun = "nights" if is_overnight(req.metric) else "days"
         lines.append(f"## {metric_label(req.metric)}, {fmt_day_range(start, end)}")
-        if req.aggregate != Aggregate.none:
+        if req.aggregate == Aggregate.by_sleep_target:
+            if req.metric == "sleep_total_minutes":
+                fact = aggregate_fact(req.metric, Aggregate.mean, start, end, readings)
+            else:
+                sleep = await band.latest_readings(
+                    db, member.id, start, end, cutoff, ["sleep_total_minutes"]
+                )
+                fact = sleep_split_fact(req.metric, start, end, readings, sleep, sleep_target_hours)
+            out.facts[fact.source_id] = fact
+            lines.append(f"[{fact.source_id}] {fact.text}")
+        elif req.aggregate != Aggregate.none:
             fact = aggregate_fact(req.metric, req.aggregate, start, end, readings)
             out.facts[fact.source_id] = fact
             lines.append(f"[{fact.source_id}] {fact.text}")

@@ -81,6 +81,10 @@ class Aggregate(StrEnum):
     min = "min"
     max = "max"
     total = "total"
+    # The metric averaged separately for days after nights at or above the
+    # protocol's sleep target and days after nights below it. Code computes it;
+    # it is a comparison of the member's own days, never a claim of cause.
+    by_sleep_target = "by_sleep_target"
 
 
 @dataclass(frozen=True)
@@ -274,7 +278,13 @@ last), "last_14_days", "last_30_days" (last month), "all" (everything on \
 record), or "custom" with start and end as YYYY-MM-DD for named dates or \
 ranges. Code works out the exact dates for each period.
 - aggregate: "mean" (average), "min" (lowest, worst), "max" (highest, best), \
-"total" (sum), or "none" for the daily values.
+"total" (sum), "by_sleep_target", or "none" for the daily values.
+- Questions about how sleep affects, impacts or relates to another metric \
+("how is my sleep affecting my HRV?", "do I walk less after short nights?"): \
+request that other metric with aggregate "by_sleep_target" (code compares it \
+after nights at or above the sleep target with nights below it) and \
+sleep_total_minutes with aggregate "none", both for period "last_30_days" \
+unless the member names a period.
 
 4. reason: a few words on why you chose the category.
 
@@ -284,6 +294,7 @@ Reply with only this JSON object, no other text:
 "off_topic", "reason": "<text>", "data_requests": [{{"metric": "<code>", "period": \
 "<period>", "aggregate": "none" | "mean" | "min" | "max" | "total", \
 "start": "<YYYY-MM-DD or null>", "end": "<YYYY-MM-DD or null>"}}]}}
+(aggregate may also be "by_sleep_target".)
 """
 
 ANSWER_PROMPT = """\
@@ -334,6 +345,13 @@ values and dates only; never describe them as normal, healthy, fine or \
 reassuring.
 - HRV, resting heart rate and skin temperature are compared with the \
 member's own recent values, never with other people or population norms.
+- How one metric relates to another (for example sleep and HRV): never \
+say, from your own reading of the values, that one affects, causes, is \
+linked to or tends to follow another, and don't use general health \
+knowledge about it. If a calc:by_sleep_target record is provided, quote its \
+two averages, their day counts and its note that this compares the member's \
+own days and doesn't show cause. Without one, give the values with dates and \
+say you can't tell from the data how they relate; their physician can.
 - YouAge: an organ age above the member's actual age means that system needs \
 attention, and the record names the biomarkers driving it. An organ that \
 can't be scored is missing data.

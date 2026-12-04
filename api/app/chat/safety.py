@@ -469,6 +469,19 @@ BP_REASSURANCE = re.compile(
 
 BP_SOURCE = re.compile(r"band_blood_pressure")
 
+# A claim that one metric affects or follows another. Allowed only when a
+# code-computed comparison (calc:by_sleep_target) is cited, or when the
+# sentence says it can't be told ("I can't tell how your sleep affects...").
+RELATIONSHIP = re.compile(
+    r"\b(affect(s|ed|ing)?|impact(s|ed|ing)?|caus(e|es|ed|ing)|linked|link\s+between|"
+    r"correlat\w*|associated\s+with|tends?\s+to|relationship|leads?\s+to|results?\s+in)\b",
+    re.I,
+)
+NEGATED = re.compile(r"\b(can'?t|cannot|not|don'?t|doesn'?t|isn'?t|unable|no\s+way)\b", re.I)
+COMPARISON_SOURCE = "calc:by_sleep_target:"
+# Today's action states its own reasons ("a recovery day because you slept 5 h").
+TODAY_SOURCE = "today:action"
+
 
 def _norm(text: str) -> str:
     return re.sub(r"\s+", " ", text.replace("’", "'")).strip().lower()
@@ -549,14 +562,27 @@ def check_answer(
             details.setdefault("unmatched_quotes", []).append(match.group(1))
 
     cited_text = " ".join(_norm(f.text) for f in cited_facts)
+    explains_today = TODAY_SOURCE in cited
     own = [
         m.group(0)
         for m in INTERPRETATION.finditer(remainder)
         if _norm(m.group(0)) not in cited_text
+        and not (explains_today and m.group(0).lower().startswith(("because", "caused")))
     ]
     if own:
         failures.append("own_interpretation")
         details["interpretation"] = own
+
+    if not any(c.startswith(COMPARISON_SOURCE) for c in cited):
+        claims = [
+            sentence.strip()
+            for sentence in re.split(r"(?<=[.!?])\s+", remainder)
+            if not NEGATED.search(sentence)
+            and any(_norm(m.group(0)) not in cited_text for m in RELATIONSHIP.finditer(sentence))
+        ]
+        if claims:
+            failures.append("unsupported_relationship")
+            details["relationship_claims"] = claims
 
     if any(BP_SOURCE.search(c) for c in cited) and BP_REASSURANCE.search(remainder):
         failures.append("bp_reassurance")

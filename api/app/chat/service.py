@@ -277,8 +277,14 @@ class ChatPipeline:
             context = await build_member_context(
                 db, member, query.as_of_date, today, self.settings.context_daily_days
             )
+            protocol = await clinical.get_active_protocol(db, member.id)
+            targets = (protocol.body.get("daily_targets") or {}) if protocol else {}
             requested = await build_requested_data(
-                db, member, query.as_of_date, classification.data_requests
+                db,
+                member,
+                query.as_of_date,
+                classification.data_requests,
+                sleep_target_hours=targets.get("sleep_hours_min"),
             )
             audit.log(
                 db,

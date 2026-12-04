@@ -115,3 +115,56 @@ def test_uncited_answer_fails():
 def test_not_in_data_may_cite_nothing():
     result = check_answer("That isn't in your data.", [], FACTS, status="not_in_data")
     assert result.passed
+
+
+SPLIT = "calc:by_sleep_target:heart_rate_variability:2026-10-29:2026-11-27"
+HRV = "band:heart_rate_variability:2026-11-27"
+RELATION_FACTS = {
+    **FACTS,
+    HRV: Fact(HRV, "Band HRV", date(2026, 11, 27), "heart_rate_variability 41.8 41.8 ms on 27 Nov"),
+    SPLIT: Fact(
+        SPLIT,
+        "Calculated HRV by sleep",
+        date(2026, 11, 27),
+        "Heart rate variability by sleep for 29 Oct - 27 Nov 2026: after the 12 nights with at "
+        "least 7 h (your protocol's sleep target) of sleep it averaged 55.2 ms; after the 16 "
+        "nights with less it averaged 47.9 ms. 2 nights lacked sleep or heart rate variability "
+        "data and are not counted. This compares the member's own days; it does not show that "
+        "sleep causes the difference.",
+    ),
+}
+
+
+def test_eyeballed_relationship_fails():
+    answer = "Your HRV was 41.8 ms on 27 Nov 2026; it tends to be lower after short nights."
+    result = check_answer(answer, [HRV], RELATION_FACTS, status="answered")
+    assert "unsupported_relationship" in result.failures
+
+
+def test_saying_it_cannot_be_told_passes():
+    answer = (
+        "Your HRV was 41.8 ms on 27 Nov 2026. I can't tell from your data how your sleep "
+        "affects your HRV; your physician can."
+    )
+    assert check_answer(answer, [HRV], RELATION_FACTS, status="partial").passed
+
+
+def test_code_computed_comparison_passes():
+    answer = (
+        "After the 12 nights with at least 7 h of sleep (29 Oct - 27 Nov 2026) your HRV "
+        "averaged 55.2 ms; after the 16 shorter nights it averaged 47.9 ms. This compares "
+        "your own nights; it does not show that sleep causes the difference."
+    )
+    assert check_answer(answer, [SPLIT], RELATION_FACTS, status="answered").passed
+
+
+def test_today_action_may_give_its_own_reason():
+    today = Fact(
+        "today:action",
+        "Today's action",
+        date(2026, 11, 27),
+        "Rule 3 (Short sleep): You slept 5 h 12 min last night, under 6 hours.",
+    )
+    answer = "Today is a recovery day because of your short sleep: 5 h 12 min last night."
+    result = check_answer(answer, ["today:action"], {"today:action": today}, status="answered")
+    assert result.passed, result

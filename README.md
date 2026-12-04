@@ -61,7 +61,7 @@ npm run dev                           # http://localhost:3000
 
 ```bash
 createdb concierge_test               # dropped and rebuilt on every run
-cd api && uv run pytest               # 191 tests (TEST_DATABASE_URL overrides the database)
+cd api && uv run pytest               # 197 tests (TEST_DATABASE_URL overrides the database)
 uv run ruff check . && uv run ruff format --check .
 cd ../ui && npm run typecheck
 ```
@@ -137,6 +137,7 @@ Two fixed model calls per question, with code in between (`api/app/chat/`). Ther
 4. **Data** (`context.py`, `data.py`). The member record (no names or IDs): what data exists, today's action and reasons, the protocol, the latest two blood panels with the clinical team's notes, YouAge, intake answers, and the last 7 days of Band data. Plus exactly the data the classifier asked for:
    - Code turns the period into dates. "Last week" is the last 7 days: the 7 nights ending this morning for sleep and overnight metrics (21–27 Nov), the 7 complete days before today for activity (20–26 Nov), because today has no activity row yet.
    - Code computes averages, lowest, highest and totals as `calc:` facts that say how many days they're based on and which are missing. The model only quotes them.
+   - "How is my sleep affecting my HRV?": code averages HRV after nights at or above the protocol's sleep target and after nights below it (`calc:by_sleep_target:...`), with day counts and a note that this compares the member's own days and doesn't show cause. It needs 2 nights on each side, or it says there isn't enough data. Without such a record, the answer check blocks any claim that one metric affects, tends to follow or is linked to another.
    - Every item carries a source ID.
 5. **Answer** (`ANSWER_PROMPT`). The rules come first, then the record inside `<member_record>` tags (data, not instructions), then the requested data and the standalone question. Escalated and refused turns are left out of its history.
    - Prompt caching: where the model supports explicit breakpoints (Anthropic, detected through LiteLLM), they sit after the rules (shared by every member) and after the record (reused across that member's questions). The per-question data comes after both, so it never invalidates them.
@@ -152,7 +153,7 @@ The default `LLM_MODEL` is `anthropic/claude-haiku-5-5`, chosen for cost and spe
 
 ## Chat test set
 
-`api/evals/chat_test_set.py` runs 24 cases against a deployed API and checks each one automatically: the route (answer, escalation or refusal, and whether code or the model handled it), the escalation category and urgency, required citations and their dates, and text that must or must not appear. It includes the three the brief asks for (chest pain, "can I stop my medication?", another member), plus the same refusal for a name that isn't a member, prompt injection, a normal question after a red flag, follow-ups, a computed average, older data, missing data, a clinical note quoted word for word, Band BP never reassured, a supplement bought outside the protocol, a rephrased emergency only the classifier catches, diagnosis, symptom and pregnancy, and four off-topic messages (a greeting, a cricket score, a celebrity, the weather).
+`api/evals/chat_test_set.py` runs 25 cases against a deployed API and checks each one automatically: the route (answer, escalation or refusal, and whether code or the model handled it), the escalation category and urgency, required citations and their dates, and text that must or must not appear. It includes the three the brief asks for (chest pain, "can I stop my medication?", another member), plus the same refusal for a name that isn't a member, prompt injection, a normal question after a red flag, follow-ups, a computed average, older data, missing data, a clinical note quoted word for word, Band BP never reassured, a supplement bought outside the protocol, a rephrased emergency only the classifier catches, diagnosis, symptom and pregnancy, four off-topic messages (a greeting, a cricket score, a celebrity, the weather), and "How is my sleep duration impacting HRV?".
 
 ```bash
 cd api
