@@ -73,8 +73,6 @@ export const api = {
   history: (memberId: string, sessionId: string) =>
     request<ChatHistory>(`/chat/sessions/${sessionId}`, { memberId }),
 
-  deleteSession: (memberId: string, sessionId: string) =>
-    request<void>(`/chat/sessions/${sessionId}`, { memberId, method: "DELETE" }),
 
   sendQuery: (
     memberId: string,

@@ -27,8 +27,9 @@ export function ChatPanel({ memberId, asOf }: { memberId: string; asOf: string }
   // and loading it would race with that message's reply.
   const createdHere = useRef<string | null>(null);
 
+  // Only conversations with at least one question are listed.
   const refreshSessions = useCallback(async () => {
-    const list = await api.listSessions(memberId);
+    const list = (await api.listSessions(memberId)).filter((s) => s.turn_count > 0);
     setSessions(list);
     return list;
   }, [memberId]);
@@ -98,8 +99,7 @@ export function ChatPanel({ memberId, asOf }: { memberId: string; asOf: string }
     if (sessionId) return sessionId;
     const s = await api.createSession(memberId);
     createdHere.current = s.id;
-    setSessions((list) => [s, ...list]);
-    setSessionId(s.id);
+    setSessionId(s.id); // listed once its first question is answered
     return s.id;
   };
 
@@ -133,13 +133,7 @@ export function ChatPanel({ memberId, asOf }: { memberId: string; asOf: string }
   };
 
   const newChat = () => openSession(null);
-
-  const deleteChat = async () => {
-    if (!sessionId) return;
-    await api.deleteSession(memberId, sessionId);
-    const list = await refreshSessions();
-    openSession(list[0]?.id ?? null);
-  };
+  const listed = sessions.some((s) => s.id === sessionId);
 
   return (
     <section className="chat" aria-label="Concierge chat">
@@ -159,10 +153,14 @@ export function ChatPanel({ memberId, asOf }: { memberId: string; asOf: string }
         </label>
         <select
           id="session-select"
-          value={sessionId ?? ""}
+          value={listed ? (sessionId ?? "") : ""}
+          disabled={sessions.length === 0}
           onChange={(e) => openSession(e.target.value || null)}
         >
-          <option value="">New conversation</option>
+          {/* Shown in the closed box only, never in the list. */}
+          <option value="" disabled hidden>
+            {sessions.length === 0 ? "No past conversations" : "Past conversations"}
+          </option>
           {sessions.map((s) => (
             <option key={s.id} value={s.id}>
               {s.title}
@@ -172,11 +170,6 @@ export function ChatPanel({ memberId, asOf }: { memberId: string; asOf: string }
         <button type="button" className="btn-secondary" onClick={newChat}>
           New chat
         </button>
-        {sessionId && (
-          <button type="button" className="btn-secondary" onClick={deleteChat}>
-            Delete
-          </button>
-        )}
       </div>
 
       <div className="messages" aria-live="polite">
