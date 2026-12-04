@@ -16,7 +16,7 @@ def keyed_client(client):
     return client
 
 
-def test_no_key_configured_means_no_check(client):
+def test_unit_tests_run_without_a_key(client):
     assert client.get("/api/v1/members").status_code == 200
 
 
@@ -56,3 +56,9 @@ def test_short_key_is_refused_at_startup():
     with pytest.raises(ValidationError, match="at least 32"):
         Settings(api_key="too-short")
     assert Settings(api_key="").api_key is None
+
+
+def test_api_refuses_to_start_without_a_key_outside_tests():
+    with pytest.raises(ValidationError, match="API_KEY is required"):
+        Settings(environment="local", api_key="")
+    assert Settings(environment="local", api_key=KEY).api_key is not None

@@ -2,7 +2,7 @@ from datetime import date
 from functools import lru_cache
 from typing import Any
 
-from pydantic import SecretStr, field_validator
+from pydantic import SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 MIN_API_KEY_LENGTH = 32
@@ -24,9 +24,10 @@ class Settings(BaseSettings):
 
     cors_origins: list[str] = ["http://localhost:3000"]
 
-    # Shared key every /api/v1 request must send as X-API-Key. Unset = no check
-    # (local dev and tests). It also ships in the web bundle, so it keeps out
-    # scanners and stray scripts; it does not identify the member.
+    # Shared key every /api/v1 request must send as X-API-Key. Required (the API
+    # won't start without it) except in the unit tests. It also ships in the web
+    # bundle, so it keeps out scanners and stray scripts; it does not identify
+    # the member.
     api_key: SecretStr | None = None
 
     # "Today" for the assignment. Callers may pass an earlier as_of for testing.
@@ -74,6 +75,17 @@ class Settings(BaseSettings):
                 "python -c 'import secrets; print(secrets.token_urlsafe(48))'"
             )
         return v
+
+    @model_validator(mode="after")
+    def _api_key_required(self) -> "Settings":
+        # Every running API checks X-API-Key, locally too. Only the unit tests
+        # (ENVIRONMENT=test, set in tests/conftest.py) run without one.
+        if self.api_key is None and self.environment != "test":
+            raise ValueError(
+                "API_KEY is required (at least 32 characters). Set it in api/.env; generate "
+                "one with python -c 'import secrets; print(secrets.token_urlsafe(48))'"
+            )
+        return self
 
     @field_validator("database_url")
     @classmethod
