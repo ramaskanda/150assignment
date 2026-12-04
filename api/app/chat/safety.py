@@ -444,7 +444,8 @@ DATE_PATTERNS = [
     re.compile(r"\b(19|20)\d{2}\b"),
 ]
 
-NUMBER = re.compile(r"(?<![\w.])\d+(?:,\d{3})*(?:\.\d+)?")
+# Not part of a record id such as PLN-003 or MBR-005.
+NUMBER = re.compile(r"(?<![\w.])(?<![A-Z]-)\d+(?:,\d{3})*(?:\.\d+)?")
 
 DOSE_CHANGE = re.compile(
     r"\b(stop|start|increase|decrease|double|halve|reduce|skip|discontinue|cut)\w*\s+"

@@ -225,3 +225,9 @@ def test_lists_of_days_are_dates_not_numbers():
     assert "4,409" not in TODAY_WALK.text
     bad = check_answer("You took 4,409 and 26 Nov was low.", ["today:action"], facts)
     assert "ungrounded_number" in bad.failures
+
+
+def test_record_ids_are_not_numbers():
+    from app.chat.safety import numbers_in
+
+    assert numbers_in("Your plan PLN-003 for MBR-003 lists 2,000 IU") == {"2000"}
